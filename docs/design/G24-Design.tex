@@ -1,0 +1,69 @@
+\documentclass[a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[htt]{hyphenat}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\lstset{language=Java, basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true, frame=single, showstringspaces=false}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+\centering
+\textsc{Università degli Studi di Salerno}\\[0.3cm]
+Corso di Ingegneria del Software -- Gruppo G24
+
+\vspace{3cm}
+{\huge Sistema di Prenotazione delle Aule\\ Universitarie\par}
+\vspace{0.8cm}
+{\large Documento di Design\par}
+
+\vspace{2.5cm}
+{\large \textbf{Autori:}\par}
+Aleks De Marco\\
+Felice Fortunato\\
+Gerardo Oliva\\
+Antonio Cetrangolo
+
+\vspace{2.5cm}
+Repository: \url{https://github.com/abusededuce/GestionePrenotazioniG24}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduzione}
+\InputIfFileExists{sezioni/01-introduzione.tex}{}{}
+
+\section{Architettura}
+\InputIfFileExists{sezioni/02-architettura.tex}{}{}
+
+\section{Modello del dominio}
+\InputIfFileExists{sezioni/03-modello.tex}{}{}
+
+\section{Archivio e persistenza su file}
+\InputIfFileExists{sezioni/04-archivio-persistenza.tex}{}{}
+
+\section{Servizi}
+\InputIfFileExists{sezioni/05-servizi.tex}{}{}
+
+\section{Interfaccia utente}
+\InputIfFileExists{sezioni/06-interfaccia-utente.tex}{}{}
+
+\section{Principi di buona progettazione}
+\InputIfFileExists{sezioni/07-principi.tex}{}{}
+
+\section{Strategia di test}
+\InputIfFileExists{sezioni/08-test.tex}{}{}
+
+\end{document}
