@@ -1,0 +1,14 @@
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam sequenceMessageAlign left
+skinparam sequenceReferenceBackgroundColor white
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+hide circle
+hide empty members
