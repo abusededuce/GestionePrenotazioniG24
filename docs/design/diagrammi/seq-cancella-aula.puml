@@ -1,0 +1,53 @@
+@startuml seq-cancella-aula
+!include _stile.iuml
+title Cancellazione di un'aula con salvataggio automatico (UC1.3, UC1.4)
+
+actor Operatore
+participant ":ControllerAule" as controller
+participant ":ServizioPrenotazioni" as servPren
+participant ":ServizioAule" as servAule
+participant "archivio :Archivio" as archivio
+participant "persistenza :Persistenza" as persistenza
+participant "Dialoghi" as dialoghi
+
+Operatore -> controller : seleziona un'aula e preme Cancella
+activate controller
+
+' prima di chiedere conferma guardo se l'aula ha prenotazioni da perdere
+controller -> servPren : getNonConcluse(codice, null)
+servPren --> controller : nonConcluse
+alt nonConcluse è vuota (UC1.3)
+    controller -> dialoghi : conferma(dati dell'aula)
+    dialoghi --> controller : confermata
+else l'aula ha prenotazioni non concluse (UC1.4)
+    controller -> dialoghi : confermaCascata(intestazione, nonConcluse)
+    dialoghi --> controller : confermata
+end
+
+opt confermata
+    controller -> servAule : cancellaAula(codice)
+    activate servAule
+    servAule -> archivio : rimuoviAula(codice)
+    activate archivio
+    ' copia per il ripristino (ED4.4)
+    archivio -> archivio : prima = copia delle collezioni
+    archivio -> archivio : toglie l'aula e tutte\nle sue prenotazioni
+    archivio -> persistenza : salva(this)
+    alt salvataggio riuscito
+        persistenza --> archivio
+        archivio --> servAule
+        servAule --> controller
+        controller -> dialoghi : informa("Aula cancellata")
+        controller -> controller : aggiorna()
+    else IOException sul file
+        persistenza --> archivio : ArchivioException
+        archivio -> archivio : rimette le collezioni di prima (ED4.4)
+        archivio --> servAule : ArchivioException
+        deactivate archivio
+        servAule --> controller : ArchivioException
+        deactivate servAule
+        controller -> dialoghi : errore("Salvataggio non riuscito...")
+    end
+end
+deactivate controller
+@enduml
