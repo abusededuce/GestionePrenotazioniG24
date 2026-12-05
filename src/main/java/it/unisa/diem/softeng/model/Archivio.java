@@ -1,0 +1,242 @@
+package it.unisa.diem.softeng.model;
+
+import it.unisa.diem.softeng.eccezioni.ArchivioException;
+import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
+import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @brief Aule, docenti e prenotazioni registrati, con i vincoli di integrità (NF7).
+ *
+ * È l'unica classe che modifica i dati, quindi è anche l'unica che li salva:
+ * ogni metodo di modifica controlla i vincoli, cambia lo stato e chiama la
+ * Persistenza. Se il salvataggio non riesce rimette i dati come erano
+ * prima dell'operazione. I controlli si fanno tutti prima di
+ * modificare, così un'eccezione lascia l'archivio invariato.
+ *
+ * Aule e docenti stanno in mappe con la chiave (codice, e-mail), che rendono
+ * immediato il controllo dei duplicati. Tutto l'oggetto viene salvato su file e la persistenza è transient perché non fa parte
+ * dei dati.
+ *
+ * @invariant non ci sono due aule con lo stesso codice né due docenti con la stessa e-mail.
+ * @invariant ogni prenotazione si riferisce a un'aula e a un docente registrati (ED3.2).
+ * @invariant non ci sono due prenotazioni in conflitto tra loro (FI3.4, FI3.5).
+ */
+public class Archivio implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Map<String, Aula> aule = new HashMap<>();
+    private Map<String, Docente> docenti = new HashMap<>();
+    private List<Prenotazione> prenotazioni = new ArrayList<>();
+    private transient Persistenza persistenza;
+
+    /**
+     * @brief Crea un archivio vuoto, senza persistenza.
+     *
+     * @post getAule(), getDocenti() e getPrenotazioni() sono vuote.
+     */
+    public Archivio() {
+    }
+
+    /**
+     * @brief Imposta dove salvare l'archivio dopo ogni modifica.
+     *
+     * Finché la persistenza non è impostata (o è null) le modifiche restano
+     * solo in memoria: è comodo nei test.
+     *
+     * @param[in] persistenza supporto su cui salvare.
+     */
+    public void setPersistenza(Persistenza persistenza) { this.persistenza = persistenza; }
+
+    /**
+     * @brief Restituisce tutte le aule ordinate per codice (FI1.5).
+     *
+     * @return nuova lista; modificarla non cambia l'archivio.
+     */
+    public List<Aula> getAule() {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Restituisce l'aula con il codice indicato, senza distinguere maiuscole e minuscole.
+     *
+     * @param[in] codice codice da cercare.
+     *
+     * @return l'aula, oppure null se non è registrata.
+     */
+    public Aula getAula(String codice) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Restituisce tutti i docenti ordinati per cognome, nome ed e-mail (FI2.5).
+     *
+     * @return nuova lista; modificarla non cambia l'archivio.
+     */
+    public List<Docente> getDocenti() {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Restituisce il docente con l'e-mail indicata, senza distinguere maiuscole e minuscole.
+     *
+     * @param[in] email e-mail da cercare.
+     *
+     * @return il docente, oppure null se non è registrato.
+     */
+    public Docente getDocente(String email) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Restituisce tutte le prenotazioni, comprese le concluse , ordinate per data e ora.
+     *
+     * @return nuova lista; modificarla non cambia l'archivio.
+     */
+    public List<Prenotazione> getPrenotazioni() {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cerca le prenotazioni registrate in conflitto con quella indicata.
+     *
+     * @param[in] nuova prenotazione da controllare (di solito non ancora registrata).
+     *
+     * @return prenotazioni p con nuova.isInConflittoCon(p), ordinate; lista vuota se non ce ne sono.
+     */
+    public List<Prenotazione> trovaConflitti(Prenotazione nuova) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Registra una nuova  aula e salva (FI1.1).
+     *
+     * @param[in] aula aula da registrare.
+     *
+     * @pre aula != null
+     * @post getAula(aula.getCodice()) == aula
+     *
+     * @throws DatiNonValidiException se esiste già un'aula con lo stesso codice.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void aggiungiAula(Aula aula) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Sostituisce l'aula con lo stesso codice con i nuovi dati e salva (FI1.2).
+     *
+     * @param[in] aula nuovi dati, con il codice dell'aula da modificare.
+     *
+     * @pre aula != null
+     * @post getAula(aula.getCodice()) == aula
+     *
+     * @throws DatiNonValidiException se nessuna aula ha quel codice.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void modificaAula(Aula aula) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cancella un'aula con tutte le sue prenotazioni e salva (FI1.3, FI1.4).
+     *
+     * La cascata è qui perché lasciare prenotazioni senza aula violerebbe
+     * l'invariante; chiedere conferma all'Operatore è compito della grafica.
+     *
+     * @param[in] codice codice dell'aula da cancellare.
+     *
+     * @post getAula(codice) == null e nessuna prenotazione si riferisce a codice.
+     *
+     * @throws DatiNonValidiException se nessuna aula ha quel codice.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void rimuoviAula(String codice) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Registra un nuovo docente e salva (FI2.1).
+     *
+     * @param[in] docente docente da registrare.
+     *
+     * @pre docente != null
+     * @post getDocente(docente.getEmail()) == docente
+     *
+     * @throws DatiNonValidiException se esiste già un docente con la stessa e-mail.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void aggiungiDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Sostituisce il docente con la stessa e-mail con i nuovi dati e salva (FI2.2).
+     *
+     * @param[in] docente nuovi dati, con l'e-mail del docente da modificare.
+     *
+     * @pre docente != null
+     * @post getDocente(docente.getEmail()) == docente
+     *
+     * @throws DatiNonValidiException se nessun docente ha quell'e-mail.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void modificaDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cancella un docente con tutte le sue prenotazioni e salva (FI2.3, FI2.4).
+     *
+     * @param[in] email e-mail del docente da cancellare.
+     *
+     * @post getDocente(email) == null e nessuna prenotazione si riferisce a email.
+     *
+     * @throws DatiNonValidiException se nessun docente ha quell'e-mail.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void rimuoviDocente(String email) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Registra una o più prenotazioni insieme e salva una sola volta (FI3.2, FI3.3).
+     *
+     * O vengono registrate tutte o nessuna: per una serie, le occorrenze sono
+     * un'unica operazione.
+     *
+     * @param[in] nuove prenotazioni da registrare.
+     *
+     * @pre nuove != null && !nuove.isEmpty()
+     * @post getPrenotazioni() contiene tutte le prenotazioni di nuove.
+     *
+     * @throws DatiNonValidiException se una prenotazione si riferisce a un'aula o a un docente non registrati (ED3.2).
+     * @throws SovrapposizioneException se una prenotazione è in conflitto con una registrata o con un'altra di nuove.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void aggiungiPrenotazioni(List<Prenotazione> nuove)
+            throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief cancella una o più prenotazioni insieme e salva una sola volta (FI4.4, FI4.5).
+     *
+     * @param[in] daRimuovere prenotazioni da cancellare.
+     *
+     * @pre daRimuovere != null && !daRimuovere.isEmpty()
+     * @post getPrenotazioni() non contiene nessuna prenotazione di daRimuovere.
+     *
+     * @throws DatiNonValidiException se una prenotazione non è registrata.
+     * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
+     */
+    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere)
+            throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+}

@@ -1,0 +1,52 @@
+@startuml classi-servizi
+!include _stile.iuml
+title Servizi
+left to right direction
+
+' un servizio per argomento, tutti usano lo stesso Archivio
+package servizi {
+
+    class ServizioAule {
+        + ServizioAule(archivio : Archivio)
+        + getAule() : List<Aula>
+        + cercaPerNome(testo : String) : List<Aula>
+        + cercaPerCodice(codice : String) : List<Aula>
+        + cercaPerCapienzaMinima(capienza : int) : List<Aula>
+        + inserisciAula(a : Aula)
+        + modificaAula(a : Aula)
+        + cancellaAula(codice : String)
+    }
+
+    class ServizioDocenti {
+        + ServizioDocenti(archivio : Archivio)
+        + getDocenti() : List<Docente>
+        + cercaPerCognome(testo : String) : List<Docente>
+        + cercaPerEmail(email : String) : List<Docente>
+        + inserisciDocente(d : Docente)
+        + modificaDocente(d : Docente)
+        + cancellaDocente(email : String)
+    }
+
+    class ServizioPrenotazioni {
+        + {static} GIORNI_RICORRENZA : int = 7
+        + ServizioPrenotazioni(archivio : Archivio)
+        + getPrenotazioni(codiceAula, emailDocente) : List<Prenotazione>
+        + getNonConcluse(codiceAula, emailDocente) : List<Prenotazione>
+        + cercaAuleDisponibili(data, oraInizio, oraFine) : List<Aula>
+        + inserisciPrenotazione(p : Prenotazione)
+        + creaOccorrenze(prima : Prenotazione, dataTermine : LocalDate) : List<Prenotazione>
+        + trovaConflitti(p : Prenotazione) : List<Prenotazione>
+        + inserisciOccorrenze(occorrenze : List<Prenotazione>)
+        + cancellaPrenotazione(p : Prenotazione)
+        + cancellaOccorrenzeSuccessive(occorrenza : Prenotazione) : int
+    }
+}
+
+package model {
+    class Archivio
+}
+
+ServizioAule --> "1" Archivio
+ServizioDocenti --> "1" Archivio
+ServizioPrenotazioni --> "1" Archivio
+@enduml

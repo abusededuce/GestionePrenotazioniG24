@@ -1,0 +1,45 @@
+\subsection{Archivio}
+Tutti i dati dell'applicazione stanno in \texttt{Archivio}. Le aule sono in una \texttt{HashMap} che ha come chiave il codice, i docenti in una \texttt{HashMap} che ha come chiave l'e-mail, mentre le prenotazioni sono in una \texttt{ArrayList}. Con le mappe il controllo delle chiavi duplicate (ED1.2, ED2.2) è immediato. I metodi di lettura restituiscono ogni volta una lista nuova e già ordinata: chi la riceve non può modificare l'archivio per errore.
+
+\texttt{Archivio} è l'unica classe che modifica i dati, quindi è lei a garantirne l'\textbf{integrità} (NF7). Ogni metodo di modifica prima controlla tutti i vincoli e solo dopo cambia lo stato:
+\begin{itemize}
+\item \texttt{aggiungiAula} e \texttt{aggiungiDocente} rifiutano una chiave che esiste già, \texttt{modificaAula} e \texttt{modificaDocente} sostituiscono l'oggetto che ha la stessa chiave;
+\item \texttt{rimuoviAula} e \texttt{rimuoviDocente} eliminano anche tutte le prenotazioni di quell'aula o di quel docente (FI1.3, FI1.4, FI2.3, FI2.4). Abbiamo messo qui la cascata perché delle prenotazioni senza aula violerebbero l'invariante; la conferma dell'Operatore invece la chiede la grafica;
+\item \texttt{aggiungiPrenotazioni} controlla che aula e docente siano registrati (ED3.2) e che nessuna prenotazione vada in conflitto con quelle già registrate o con le altre della lista. Le registra tutte oppure nessuna;
+\item \texttt{rimuoviPrenotazioni} cancella una o più prenotazioni (FI4.4, FI4.5).
+\end{itemize}
+Le prenotazioni si aggiungono e si rimuovono a liste perché le occorrenze di una serie formano un'unica operazione: si registrano tutte insieme e si salvano una volta sola.
+
+\subsection{Salvataggio automatico e ripristino}
+Dopo ogni modifica i dati vanno salvati (ED4.3) e, se il salvataggio fallisce, l'archivio deve tornare com'era prima (ED4.4). Dato che l'\texttt{Archivio} è l'unico punto in cui i dati cambiano, è anche l'unico che li salva. Tutti i metodi di modifica seguono gli stessi passi, scritti una sola volta in un metodo privato:
+\begin{enumerate}
+\item controlla i vincoli: se uno non è rispettato lancia l'eccezione senza cambiare niente;
+\item copia le tre collezioni (copiare le collezioni basta, perché gli oggetti che contengono sono immutabili);
+\item fa la modifica;
+\item chiama \texttt{persistenza.salva(this)};
+\item se il salvataggio lancia \texttt{ArchivioException}, rimette le collezioni copiate al punto 2 e rilancia l'eccezione, che poi la grafica mostra all'Operatore.
+\end{enumerate}
+Nella figura~\ref{fig:cancella-aula} si vedono questi passi per la cancellazione di un'aula, insieme alla scelta tra la conferma semplice e la finestra della cascata.
+
+Quando la persistenza non è impostata, le modifiche restano solo in memoria. Lo sfruttiamo nei test di \texttt{Archivio} e dei servizi, che in questo modo non scrivono file.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrammi/seq-cancella-aula.pdf}
+\caption{Cancellazione di un'aula con salvataggio automatico}
+\label{fig:cancella-aula}
+\end{figure}
+
+\subsection{Persistenza su file}
+\label{sec:persistenza}
+L'interfaccia \texttt{Persistenza} ha due metodi: \texttt{carica()} e \texttt{salva(archivio)}. L'\texttt{Archivio} dipende da questa interfaccia e non dalla classe che scrive il file (\textbf{Dependency Inversion}). Abbiamo messo l'interfaccia nel package \texttt{model}, vicino a chi la usa, così è \texttt{persistenza} a dipendere dal modello e non il contrario. Il campo \texttt{persistenza} dell'archivio è \texttt{transient} perché non è un dato da salvare.
+
+\texttt{ArchivioFile} implementa l'interfaccia usando la \textbf{serializzazione} di Java: \texttt{salva} scrive tutto l'oggetto \texttt{Archivio} con un \texttt{ObjectOutputStream} e \texttt{carica} lo rilegge con un \texttt{ObjectInputStream}. Gli stream vengono aperti con \texttt{try-with-resources}, in modo che il file si chiuda anche quando c'è un errore.
+\begin{itemize}
+\item Se il file non esiste, \texttt{carica} restituisce un archivio vuoto e il file viene creato al primo salvataggio (ED4.2).
+\item Se il file esiste ma non si riesce a leggere o non contiene un archivio (\texttt{IOException}, \texttt{ClassNotFoundException}, \texttt{ClassCastException}), \texttt{carica} lancia \texttt{ArchivioException} senza toccare il file; \texttt{Main} mostra l'errore e chiude l'applicazione (ED4.5).
+\end{itemize}
+
+\paragraph{Perché la serializzazione.} Avevamo valutato anche un file di testo CSV e il formato JSON. Con il CSV bisogna definire un formato, gestire i separatori che compaiono dentro i testi e scrivere un lettore da testare. Il JSON in Java 8 non è supportato, quindi servirebbe una libreria esterna con degli adattatori per le date. Con la serializzazione salviamo e ricarichiamo tutti gli oggetti in poche righe, senza dover inventare un formato (\textbf{KISS}). L'unico limite è che il file non si legge a mano, ma i requisiti non lo chiedono. Se in futuro servisse un formato diverso basterebbe scrivere una nuova classe che implementa \texttt{Persistenza}, senza toccare l'archivio né il resto del programma (\textbf{Open/Closed}).
+
+Salvare dopo ogni operazione garantisce anche NF8: quando compare il messaggio di esito, l'operazione confermata è già scritta sul file.
