@@ -1,0 +1,49 @@
+\subsection{Architettura a strati}
+Il sistema è diviso in tre strati più due package di supporto (figura~\ref{fig:package}):
+\begin{itemize}
+\item \textbf{\texttt{ui}} -- la grafica JavaFX, organizzata in MVC: per ogni sezione una \emph{vista} che costruisce i controlli e un \emph{controller} che collega i comandi ai servizi;
+\item \textbf{\texttt{servizi}} -- le operazioni richieste dai requisiti, una classe per argomento (aule, docenti, prenotazioni);
+\item \textbf{\texttt{model}} -- le classi del dominio e l'\texttt{Archivio} che le contiene e ne garantisce l'integrità; qui c'è anche l'interfaccia \texttt{Persistenza};
+\item \textbf{\texttt{persistenza}} -- \texttt{ArchivioFile}, che implementa \texttt{Persistenza} salvando l'archivio su file;
+\item \textbf{\texttt{eccezioni}} -- le eccezioni controllate usate da tutti gli strati.
+\end{itemize}
+
+Le dipendenze vanno sempre verso il basso: la grafica conosce i servizi e il modello, i servizi conoscono solo il modello, il modello non conosce né la grafica né il file. Il package \texttt{persistenza} dipende dal modello e non il contrario, perché l'interfaccia \texttt{Persistenza} sta nel modello (sezione~\ref{sec:persistenza}). Così cambiare la grafica non tocca la logica e cambiare il formato del file non tocca né l'una né l'altra (\emph{separation of concerns}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\textwidth]{diagrammi/package.pdf}
+\caption{Diagramma dei package}
+\label{fig:package}
+\end{figure}
+
+\subsection{Vista d'insieme delle classi}
+La figura~\ref{fig:generale} mostra tutte le classi e le loro relazioni principali; i membri sono nei diagrammi delle sezioni successive.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrammi/classi-generale.pdf}
+\caption{Vista d'insieme delle classi}
+\label{fig:generale}
+\end{figure}
+
+\subsection{Eccezioni}
+Le eccezioni sono \textbf{controllate} e hanno come radice \texttt{GestionePrenotazioniException}. Ne bastano tre:
+\begin{itemize}
+\item \texttt{DatiNonValidiException}: dati che non rispettano i vincoli (ED1--ED3), chiavi duplicate o non registrate, operazioni su prenotazioni concluse. Il messaggio elenca, una per riga, tutte le regole violate, così la grafica le mostra insieme (IU4.6);
+\item \texttt{SovrapposizioneException}: una prenotazione in conflitto con altre (FI3.4, FI3.5); contiene la lista delle prenotazioni in conflitto, che la grafica mostra con il loro motivo;
+\item \texttt{ArchivioException}: problemi di lettura o scrittura del file (ED4.4, ED4.5).
+\end{itemize}
+Ogni metodo dichiara le eccezioni specifiche che può lanciare; la grafica, quando le basta mostrare il messaggio, cattura la radice.
+
+\subsection{Avvio}
+\texttt{Main} è l'unica classe che crea gli oggetti e li collega (figura~\ref{fig:avvio}): carica l'archivio dal file, gli assegna la persistenza, crea i tre servizi sullo stesso archivio, poi viste, controller e finestra principale. Le altre classi ricevono quello che usano dal costruttore e non sanno come è stato creato: per questo nei test si può costruire un servizio su un archivio in memoria.
+
+Il file dell'archivio è \texttt{archivio.dat}, nella cartella da cui si avvia l'applicazione (costante \texttt{Main.FILE\_ARCHIVIO}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{diagrammi/seq-avvio.pdf}
+\caption{Avvio dell'applicazione}
+\label{fig:avvio}
+\end{figure}
