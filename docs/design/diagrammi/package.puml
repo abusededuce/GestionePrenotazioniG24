@@ -1,0 +1,30 @@
+@startuml package
+!include _stile.iuml
+title Package di it.unisa.diem.softeng
+
+package "it.unisa.diem.softeng" {
+  class Main
+  package ui {
+  }
+  package servizi {
+  }
+  package model {
+  }
+  package persistenza {
+  }
+  package eccezioni {
+  }
+}
+
+Main ..> ui
+Main ..> servizi
+Main ..> persistenza
+ui ..> servizi
+ui ..> model
+servizi ..> model
+persistenza ..> model : implementa\nPersistenza
+ui ..> eccezioni
+servizi ..> eccezioni
+persistenza ..> eccezioni
+model ..> eccezioni
+@enduml

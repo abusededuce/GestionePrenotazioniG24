@@ -1,0 +1,60 @@
+@startuml classi-generale
+!include _stile.iuml
+title Vista d'insieme delle classi
+hide members
+left to right direction
+
+package ui {
+  class FinestraPrincipale
+  class ControllerAule
+  class ControllerDocenti
+  class ControllerPrenotazioni
+  class ControllerInserimento
+  class VistaAule
+  class VistaDocenti
+  class VistaPrenotazioni
+  class ModuloPrenotazione
+  class Dialoghi
+}
+package servizi {
+  class ServizioAule
+  class ServizioDocenti
+  class ServizioPrenotazioni
+}
+package model {
+  class Archivio
+  interface Persistenza
+  class Aula
+  class Docente
+  class Prenotazione
+  enum TipoAttivita
+}
+package persistenza {
+  class ArchivioFile
+}
+
+FinestraPrincipale --> ControllerAule
+FinestraPrincipale --> ControllerDocenti
+FinestraPrincipale --> ControllerPrenotazioni
+ControllerAule --> VistaAule
+ControllerDocenti --> VistaDocenti
+ControllerPrenotazioni --> VistaPrenotazioni
+ControllerInserimento --> ControllerPrenotazioni
+ControllerInserimento ..> ModuloPrenotazione : crea
+ControllerAule ..> Dialoghi
+ControllerAule --> ServizioAule
+ControllerDocenti --> ServizioDocenti
+ControllerPrenotazioni --> ServizioPrenotazioni
+ControllerInserimento --> ServizioPrenotazioni
+
+ServizioAule --> Archivio
+ServizioDocenti --> Archivio
+ServizioPrenotazioni --> Archivio
+
+Archivio o--> "*" Aula
+Archivio o--> "*" Docente
+Archivio o--> "*" Prenotazione
+Archivio --> "0..1" Persistenza
+Prenotazione --> TipoAttivita
+ArchivioFile ..|> Persistenza
+@enduml

@@ -1,0 +1,34 @@
+@startuml seq-avvio
+!include _stile.iuml
+title Avvio dell'applicazione (ED4.2, ED4.5)
+
+participant ":Main" as main
+participant "file :ArchivioFile" as file
+participant "archivio :Archivio" as arch
+participant "Dialoghi" as dlg
+
+activate main
+main -> file ** : new ArchivioFile(new File(FILE_ARCHIVIO))
+main -> file : carica()
+activate file
+alt il file non esiste (ED4.2)
+  file -> arch ** : new Archivio()
+  file --> main : archivio vuoto
+else il file esiste e si legge
+  file -> file : readObject() con ObjectInputStream
+  file --> main : archivio letto
+else il file esiste ma è danneggiato (ED4.5)
+  file --> main : ArchivioException
+  deactivate file
+  main -> dlg : errore(messaggio)
+  main -> main : chiude l'applicazione\nsenza toccare il file
+end
+
+opt archivio caricato
+  main -> arch : setPersistenza(file)
+  main -> main : crea ServizioAule, ServizioDocenti,\nServizioPrenotazioni sull'archivio
+  main -> main : crea viste e controller,\npoi ControllerInserimento
+  main -> main : crea FinestraPrincipale\ne mostra la scena
+end
+deactivate main
+@enduml
