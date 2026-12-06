@@ -1,0 +1,36 @@
+\subsection{Coesione e accoppiamento delle classi}
+Ogni classe ha un compito solo (\textbf{coesione funzionale}) e comunica con le altre passando dati semplici o oggetti del dominio attraverso i metodi pubblici (\textbf{accoppiamento per dati}). Nessuna classe accede ai campi di un'altra: le collezioni dell'archivio sono private e i metodi di lettura restituiscono copie.
+
+{\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|P{3.4cm}|P{5.8cm}|P{2.0cm}|P{4.8cm}|}
+\hline
+\textbf{Classe} & \textbf{Compito} & \textbf{Coesione} & \textbf{Accoppiamento} \\ \hline
+\endhead
+\texttt{Aula}, \texttt{Docente} & dati e vincoli di un elemento & funzionale & nessuno (solo l'eccezione) \\ \hline
+\texttt{Prenotazione} & dati di una prenotazione, regola di sovrapposizione & funzionale & per dati con \texttt{TipoAttivita}; aula e docente solo per chiave \\ \hline
+\texttt{Archivio} & dati registrati, integrità e salvataggio dopo ogni modifica & funzionale & per dati con il dominio; verso l'interfaccia \texttt{Persistenza} \\ \hline
+\texttt{ArchivioFile} & scrittura e lettura del file & funzionale & per dati con \texttt{Archivio} \\ \hline
+\texttt{ServizioAule}, \texttt{Servizio\-Docenti} & operazioni di un'area & funzionale & per dati con \texttt{Archivio} \\ \hline
+\texttt{Servizio\-Prenotazioni} & regole delle prenotazioni al momento dell'operazione & funzionale & per dati con \texttt{Archivio} \\ \hline
+\texttt{Vista*}, \texttt{ModuloPrenotazione} & costruire i controlli di una sezione & funzionale & nessuno verso la logica \\ \hline
+\texttt{Controller*} & collegare i comandi di una sezione ai servizi & funzionale & per dati con servizi e viste \\ \hline
+\texttt{Dialoghi} & finestre di dialogo comuni & funzionale & nessuno \\ \hline
+\texttt{Main} & creare e collegare gli oggetti & sequenziale & con tutte le classi concrete (è il suo compito) \\ \hline
+\end{longtable}
+}
+
+\texttt{Main} è l'unica eccezione voluta: è il punto in cui si concentrano le dipendenze dalle classi concrete, così tutte le altre ne sono libere.
+
+\subsection{Principi applicati}
+\begin{itemize}
+\item \textbf{KISS.} 25 classi, solo strumenti di base di Java. Niente classi per concetti che bastano un metodo o due campi: la fascia oraria è fatta dai campi di \texttt{Prenotazione}, la ricorrenza da identificativo di serie e data di termine, il motivo di un conflitto si ricava confrontando aula e docente. Il file usa la serializzazione invece di un formato da definire e da leggere.
+\item \textbf{DRY.} La sovrapposizione è definita solo in \texttt{Prenotazione.siSovrappone}; il salvataggio con ripristino solo in \texttt{Archivio}; le finestre di dialogo solo in \texttt{Dialoghi}; i formati di data e ora solo in \texttt{Prenotazione}.
+\item \textbf{YAGNI.} Nessuna funzione oltre ai requisiti: niente modifica delle prenotazioni (FI4.6 rimandato), niente login, niente esportazioni.
+\item \textbf{Single Responsibility.} Vista e controller separati in ogni sezione; consultazione e inserimento delle prenotazioni in due controller diversi; archivio (integrità) separato dal file (formato).
+\item \textbf{Open/Closed e Dependency Inversion.} L'archivio dipende dall'interfaccia \texttt{Persistenza}, che sta nel suo stesso package; \texttt{ArchivioFile} è un dettaglio intercambiabile. Questa astrazione interrompe la catena di dipendenze tra la logica e il file.
+\item \textbf{Robustezza.} I metodi controllano i dati prima di modificare lo stato e lanciano eccezioni controllate; se il salvataggio fallisce l'archivio torna allo stato precedente.
+\item \textbf{Incapsulamento e immutabilità.} Le classi del dominio non hanno setter e controllano i vincoli nel costruttore: un oggetto non valido non può esistere.
+\item \textbf{Associazione invece di ereditarietà.} L'ereditarietà si usa solo verso JavaFX (le viste estendono un layout) e tra le eccezioni; i servizi e i controller ricevono gli oggetti che usano.
+\item \textbf{Minima sorpresa.} Le sezioni Aule e Docenti hanno la stessa struttura e gli stessi nomi di metodi; tutti i dialoghi passano dalla stessa classe.
+\end{itemize}
+
