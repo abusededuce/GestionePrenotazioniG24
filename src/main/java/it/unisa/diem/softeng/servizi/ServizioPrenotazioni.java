@@ -1,0 +1,171 @@
+package it.unisa.diem.softeng.servizi;
+
+import it.unisa.diem.softeng.eccezioni.ArchivioException;
+import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
+import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
+import it.unisa.diem.softeng.model.Archivio;
+import it.unisa.diem.softeng.model.Aula;
+import it.unisa.diem.softeng.model.Prenotazione;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+/**
+ * @brief Operazioni sulle prenotazioni: inserimento (area 3), consultazione e cancellazione (area 4).
+ *
+ * Contiene le regole che valgono al momento dell'operazione e non sono
+ * vincoli permanenti dell'archivio: niente prenotazioni nel passato (ED3.5),
+ * generazione delle occorrenze di una serie (ED3.6), cancellazione solo delle
+ * prenotazioni non concluse (C16). Il momento attuale è LocalDateTime.now().
+ */
+public class ServizioPrenotazioni {
+
+    /** Giorni tra due occorrenze di una serie settimanale (ED3.6). */
+    public static final int GIORNI_RICORRENZA = 7;
+
+    private final Archivio archivio;
+
+    /**
+     * @brief Crea il servizio sull'archivio indicato.
+     *
+     * @param[in] archivio archivio condiviso con gli altri servizi.
+     *
+     * @pre archivio != null
+     */
+    public ServizioPrenotazioni(Archivio archivio) {
+        this.archivio = archivio;
+    }
+
+    /**
+     * @brief Restituisce le prenotazioni ordinate per data e ora, filtrate per aula e/o docente (FI4.1–FI4.3).
+     *
+     * @param[in] codiceAula codice dell'aula da filtrare, oppure null per tutte le aule.
+     * @param[in] emailDocente e-mail del docente da filtrare, oppure null per tutti i docenti.
+     *
+     * @return prenotazioni che rispettano entrambi i filtri, comprese le concluse.
+     */
+    public List<Prenotazione> getPrenotazioni(String codiceAula, String emailDocente) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Come getPrenotazioni(), ma solo le prenotazioni non concluse.
+     *
+     * Serve alla grafica prima di cancellare un'aula o un docente, per scegliere
+     * tra conferma semplice e finestra della cascata (FI1.4, FI2.4, IU4.4).
+     *
+     * @param[in] codiceAula codice dell'aula, oppure null.
+     * @param[in] emailDocente e-mail del docente, oppure null.
+     */
+    public List<Prenotazione> getNonConcluse(String codiceAula, String emailDocente) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cerca le aule senza prenotazioni sovrapposte alla fascia indicata (FI3.1).
+     *
+     * @param[in] data data della fascia.
+     * @param[in] oraInizio ora di inizio.
+     * @param[in] oraFine ora di fine.
+     *
+     * @return aule libere ordinate per codice.
+     *
+     * @throws DatiNonValidiException se un parametro è null o se oraFine non è successiva a oraInizio.
+     */
+    public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine)
+            throws DatiNonValidiException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Registra una prenotazione singola (FI3.2).
+     *
+     * @param[in] prenotazione prenotazione da registrare.
+     *
+     * @throws DatiNonValidiException se inizia nel passato (ED3.5) o se aula o docente non sono registrati.
+     * @throws SovrapposizioneException se è in conflitto con prenotazioni esistenti (FI3.4, FI3.5).
+     * @throws ArchivioException se il salvataggio non riesce.
+     */
+    public void inserisciPrenotazione(Prenotazione prenotazione)
+            throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Genera le occorrenze di una serie settimanale, senza registrarle (FI3.3).
+     *
+     * Le occorrenze hanno i dati di prima, un nuovo identificativo di serie
+     * comune e le date prima.getData(), +7, +14, ... fino a dataTermine inclusa.
+     *
+     * @param[in] prima prima occorrenza, creata come prenotazione singola.
+     * @param[in] dataTermine data di termine della serie.
+     *
+     * @return almeno due occorrenze in ordine di data, tutte con isRicorrente() vero.
+     *
+     * @throws DatiNonValidiException se dataTermine è prima di prima.getData() + 7 giorni (ED3.6, C18)
+     *         o se la prima occorrenza inizia nel passato (ED3.5).
+     */
+    public List<Prenotazione> creaOccorrenze(Prenotazione prima, LocalDate dataTermine)
+            throws DatiNonValidiException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Restituisce le prenotazioni registrate in conflitto con quella indicata (FI3.6).
+     *
+     * Il motivo (aula occupata o docente impegnato) si ricava confrontando aula
+     * e docente delle due prenotazioni.
+     *
+     * @param[in] prenotazione prenotazione da controllare.
+     *
+     * @return prenotazioni in conflitto; lista vuota se non ce ne sono.
+     */
+    public List<Prenotazione> trovaConflitti(Prenotazione prenotazione) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Registra insieme le occorrenze scelte di una serie (FI3.3, FI3.6).
+     *
+     * Si usa con tutte le occorrenze, se non ci sono conflitti, oppure con le
+     * sole occorrenze libere, se l'Operatore sceglie "Salva solo le date libere".
+     *
+     * @param[in] occorrenze occorrenze da registrare.
+     *
+     * @throws DatiNonValidiException se la lista è vuota o se un'occorrenza inizia nel passato.
+     * @throws SovrapposizioneException se un'occorrenza è in conflitto; non viene registrata nessuna occorrenza.
+     * @throws ArchivioException se il salvataggio non riesce.
+     */
+    public void inserisciOccorrenze(List<Prenotazione> occorrenze)
+            throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cancella una sola prenotazione; le altre occorrenze della serie restano (FI4.4).
+     *
+     * @param[in] prenotazione prenotazione da cancellare.
+     *
+     * @throws DatiNonValidiException se la prenotazione è conclusa o non è registrata.
+     * @throws ArchivioException se il salvataggio non riesce.
+     */
+    public void cancellaPrenotazione(Prenotazione prenotazione) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Cancella un'occorrenza e tutte le successive della stessa serie (FI4.5).
+     *
+     * Le occorrenze precedenti restano invariate.
+     *
+     * @param[in] occorrenza occorrenza da cui partire (inclusa).
+     *
+     * @return numero di occorrenze cancellate, per il messaggio di esito (IU4.7).
+     *
+     * @throws DatiNonValidiException se l'occorrenza è conclusa, non è registrata o non fa parte di una serie.
+     * @throws ArchivioException se il salvataggio non riesce.
+     */
+    public int cancellaOccorrenzeSuccessive(Prenotazione occorrenza) throws DatiNonValidiException, ArchivioException {
+        throw new UnsupportedOperationException();
+    }
+}
