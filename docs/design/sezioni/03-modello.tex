@@ -1,0 +1,31 @@
+\subsection{Classi del dominio}
+Le classi del dominio sono quattro (figura~\ref{fig:modello}): \texttt{Aula}, \texttt{Docente}, \texttt{Prenotazione} e l'enumerato \texttt{TipoAttivita}. Sono tutte serializzabili (le tre classi implementano \texttt{Serializable}, gli \texttt{enum} lo sono già), perché vengono salvate su file insieme all'archivio (sezione~\ref{sec:persistenza}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrammi/classi-modello.pdf}
+\caption{Modello del dominio, archivio e persistenza}
+\label{fig:modello}
+\end{figure}
+
+\paragraph{Aula e Docente.} Contengono i dati di ED1.1 ed ED2.1 e controllano i vincoli \textbf{nel costruttore}: campi obbligatori, capienza maggiore di zero (ED1.3), e-mail nella forma \texttt{parte-locale@unisa.it} (ED2.3, costante \texttt{Docente.DOMINIO\_EMAIL}). Se qualcosa non va il costruttore lancia \texttt{DatiNonValidiException} con l'elenco di tutti i campi sbagliati. Così non può esistere un oggetto con dati non validi: è un invariante della classe, garantito in un solo punto.
+
+Il codice dell'aula è salvato in maiuscolo e l'e-mail in minuscolo (ED1.2, ED2.2); \texttt{equals} e \texttt{hashCode} usano solo la chiave. L'ordinamento naturale (\texttt{Comparable}) è quello chiesto dai requisiti: aule per codice (FI1.5), docenti per cognome, nome ed e-mail (FI2.5).
+
+Le due classi sono \textbf{immutabili}: non hanno setter. Modificare un'aula (FI1.2) vuol dire crearne una nuova con lo stesso codice e sostituirla nell'archivio. In questo modo i vincoli si controllano solo nel costruttore e la chiave non può essere cambiata per errore (C10).
+
+\paragraph{Prenotazione.} Contiene i dati di ED3.1: aula, docente, tipo, denominazione, data, ora di inizio e ora di fine. Aula e docente sono indicati con la loro \textbf{chiave} (codice ed e-mail) e non con un riferimento all'oggetto: siccome aule e docenti si modificano sostituendo l'oggetto, un riferimento diventerebbe vecchio, mentre la chiave resta valida. Anche \texttt{Prenotazione} è immutabile e controlla nel costruttore che l'ora di fine sia dopo quella di inizio (ED3.4).
+
+Una prenotazione ricorrente non ha una classe a parte: ogni \textbf{occorrenza} è una \texttt{Prenotazione} con due campi in più, l'identificativo di serie e la data di termine, che per una prenotazione singola sono \texttt{null} (ED3.6, ED3.7). È la soluzione più semplice che rispetta il requisito ``ogni occorrenza è una prenotazione a tutti gli effetti''. Il metodo \texttt{isRicorrente()} dice se i due campi sono presenti.
+
+\paragraph{Sovrapposizione.} La regola di ED3.8 è scritta in \textbf{un solo punto}, il metodo \texttt{siSovrappone(data, inizio, fine)}:
+\begin{lstlisting}
+stessa data && oraInizio < fine && inizio < oraFine
+\end{lstlisting}
+Con il minore stretto le prenotazioni consecutive (9--11 e 11--13) non si sovrappongono. Il metodo riceve una data e due orari, non un'altra prenotazione, perché serve anche alla ricerca delle aule disponibili, dove c'è solo una fascia (FI3.1). Sopra di esso \texttt{isInConflittoCon(altra)} aggiunge la condizione ``stessa aula o stesso docente'' (FI3.4, FI3.5). Avere la regola in un solo metodo evita di riscriverla in più classi (DRY) e la rende facile da testare con i casi limite.
+
+\paragraph{Prenotazioni concluse.} \texttt{isConclusa(adesso)} confronta la fine della prenotazione con il momento ricevuto come parametro. Il parametro, invece di leggere l'orologio dentro il metodo, permette ai test di provare i casi limite (fine uguale ad adesso, un minuto prima, un minuto dopo).
+
+\paragraph{Ordinamento e formati.} Le prenotazioni si ordinano per data, ora di inizio e codice dell'aula (FI4.1). I formati di data e ora mostrati all'Operatore (IU4.8) sono le costanti \texttt{FORMATO\_DATA} e \texttt{FORMATO\_ORA} di \texttt{Prenotazione}, usate sia dal suo \texttt{toString()} sia dalle tabelle della grafica.
+
+\paragraph{TipoAttivita.} È un \texttt{enum} con i quattro valori di ED3.3; ogni valore ha l'etichetta mostrata nella grafica. Con l'enumerato il tipo non può avere valori diversi da quelli ammessi.

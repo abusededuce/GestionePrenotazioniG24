@@ -1,0 +1,94 @@
+@startuml classi-modello
+!include _stile.iuml
+title Modello del dominio, archivio e persistenza
+
+package model {
+  class Aula {
+    - codice : String
+    - nome : String
+    - edificio : String
+    - piano : int
+    - capienza : int
+    + Aula(codice, nome, edificio, piano, capienza)
+    + getCodice() : String
+    + compareTo(altra : Aula) : int
+  }
+  class Docente {
+    + {static} DOMINIO_EMAIL : String
+    - email : String
+    - nome : String
+    - cognome : String
+    + Docente(email, nome, cognome)
+    + getEmail() : String
+    + compareTo(altro : Docente) : int
+  }
+  enum TipoAttivita {
+    LEZIONE
+    ESAME
+    SEMINARIO
+    ALTRO
+    + getEtichetta() : String
+  }
+  class Prenotazione {
+    - codiceAula : String
+    - emailDocente : String
+    - denominazione : String
+    - data : LocalDate
+    - oraInizio : LocalTime
+    - oraFine : LocalTime
+    - idSerie : String
+    - dataTermine : LocalDate
+    + isRicorrente() : boolean
+    + isConclusa(adesso : LocalDateTime) : boolean
+    + siSovrappone(data, inizio, fine) : boolean
+    + isInConflittoCon(altra : Prenotazione) : boolean
+    + compareTo(altra : Prenotazione) : int
+  }
+  class Archivio {
+    - aule : Map<String, Aula>
+    - docenti : Map<String, Docente>
+    - prenotazioni : List<Prenotazione>
+    + setPersistenza(p : Persistenza)
+    + getAule() : List<Aula>
+    + getDocenti() : List<Docente>
+    + getPrenotazioni() : List<Prenotazione>
+    + trovaConflitti(nuova : Prenotazione) : List<Prenotazione>
+    + aggiungiAula(a : Aula)
+    + modificaAula(a : Aula)
+    + rimuoviAula(codice : String)
+    + aggiungiDocente(d : Docente)
+    + modificaDocente(d : Docente)
+    + rimuoviDocente(email : String)
+    + aggiungiPrenotazioni(nuove : List<Prenotazione>)
+    + rimuoviPrenotazioni(p : List<Prenotazione>)
+  }
+  interface Persistenza {
+    + carica() : Archivio
+    + salva(archivio : Archivio)
+  }
+}
+package persistenza {
+  class ArchivioFile {
+    - file : File
+    + ArchivioFile(file : File)
+    + carica() : Archivio
+    + salva(archivio : Archivio)
+  }
+}
+
+interface "Comparable<T>" as Comparable
+interface Serializable
+
+Archivio o--> "*" Aula
+Archivio o--> "*" Docente
+Archivio o--> "*" Prenotazione
+Archivio --> "0..1" Persistenza : persistenza\n{transient}
+Prenotazione --> "1" TipoAttivita : tipo
+Prenotazione ..> Aula : codiceAula
+Prenotazione ..> Docente : emailDocente
+ArchivioFile ..|> Persistenza
+Aula ..|> Comparable
+Docente ..|> Comparable
+Prenotazione ..|> Comparable
+Archivio ..|> Serializable
+@enduml

@@ -1,0 +1,52 @@
+@startuml seq-prenotazione-ricorrente
+!include _stile.iuml
+title Inserimento di una prenotazione ricorrente con conflitti (UC3.3, UC3.5)
+
+actor Operatore
+participant ":ControllerInserimento" as ctrl
+participant "modulo :ModuloPrenotazione" as mod
+participant "prima :Prenotazione" as prima
+participant ":ServizioPrenotazioni" as serv
+participant "archivio :Archivio" as arch
+participant "Dialoghi" as dlg
+
+Operatore -> mod : compila i dati, spunta Ricorrenza\nsettimanale e preme Salva
+mod -> ctrl : azione del pulsante Salva
+activate ctrl
+ctrl -> prima ** : new Prenotazione(aula, docente, tipo,\ndenominazione, data, inizio, fine)
+ctrl -> serv : creaOccorrenze(prima, dataTermine)
+activate serv
+serv -> serv : controlla data termine >= data + 7 (ED3.6)\ne inizio non nel passato (ED3.5)
+loop da data a dataTermine, ogni GIORNI_RICORRENZA giorni
+  serv -> serv : new Prenotazione(..., data, ..., idSerie, dataTermine)
+end
+serv --> ctrl : occorrenze
+deactivate serv
+
+loop per ogni occorrenza
+  ctrl -> serv : trovaConflitti(occorrenza)
+  serv -> arch : trovaConflitti(occorrenza)
+  arch --> serv : conflitti
+  serv --> ctrl : conflitti
+  ctrl -> ctrl : se non è vuota, aggiunge al riepilogo\ndata, motivo e prenotazione esistente
+end
+
+alt nessun conflitto
+  ctrl -> serv : inserisciOccorrenze(occorrenze)
+else alcune occorrenze in conflitto (FI3.6)
+  ctrl -> dlg : scegli(intestazione, riepilogo, "Salva solo le date libere",\n"Modifica dati", "Annulla")
+  dlg --> ctrl : scelta
+  opt scelta = Salva solo le date libere
+    ctrl -> serv : inserisciOccorrenze(occorrenze libere)
+  end
+else tutte in conflitto
+  ctrl -> dlg : scegli(intestazione, riepilogo, "Modifica dati", "Annulla")
+  dlg --> ctrl : scelta
+end
+note over ctrl, dlg
+  Con "Modifica dati" il modulo resta aperto con i dati inseriti;
+  con "Annulla" si chiude. inserisciOccorrenze() registra le
+  occorrenze con una sola aggiungiPrenotazioni() e un solo salvataggio.
+end note
+deactivate ctrl
+@enduml
