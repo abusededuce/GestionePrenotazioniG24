@@ -18,6 +18,11 @@ public class Aula implements Comparable<Aula>, Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private static final String ERRORE_CODICE = "Il codice è obbligatorio.";
+    private static final String ERRORE_NOME = "Il nome è obbligatorio.";
+    private static final String ERRORE_EDIFICIO = "L'edificio è obbligatorio.";
+    private static final String ERRORE_CAPIENZA = "La capienza deve essere un numero intero maggiore di zero.";
+
     private final String codice;
     private final String nome;
     private final String edificio;
@@ -43,7 +48,27 @@ public class Aula implements Comparable<Aula>, Serializable {
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza)
             throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        StringBuilder errori = new StringBuilder();
+        if (isVuoto(codice)) {
+            errori.append(ERRORE_CODICE).append('\n');
+        }
+        if (isVuoto(nome)) {
+            errori.append(ERRORE_NOME).append('\n');
+        }
+        if (isVuoto(edificio)) {
+            errori.append(ERRORE_EDIFICIO).append('\n');
+        }
+        if (capienza <= 0) {
+            errori.append(ERRORE_CAPIENZA).append('\n');
+        }
+        if (errori.length() > 0) {
+            throw new DatiNonValidiException(errori.toString().trim());
+        }
+        this.codice = codice.trim().toUpperCase();
+        this.nome = nome.trim();
+        this.edificio = edificio.trim();
+        this.piano = piano;
+        this.capienza = capienza;
     }
 
     /** @brief Restituisce il codice dell'aula, in maiuscolo. */
@@ -66,7 +91,10 @@ public class Aula implements Comparable<Aula>, Serializable {
      */
     @Override
     public boolean equals(Object other) {
-        throw new UnsupportedOperationException();
+        if (this == other) return true;
+        if (other == null || getClass() != other.getClass()) return false;
+        Aula aula = (Aula) other;
+        return codice.equals(aula.codice);
     }
 
     /**
@@ -74,7 +102,7 @@ public class Aula implements Comparable<Aula>, Serializable {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return codice.hashCode();
     }
 
     /**
@@ -82,7 +110,7 @@ public class Aula implements Comparable<Aula>, Serializable {
      */
     @Override
     public int compareTo(Aula other) {
-        throw new UnsupportedOperationException();
+        return codice.compareTo(other.codice);
     }
 
     /**
@@ -90,6 +118,10 @@ public class Aula implements Comparable<Aula>, Serializable {
      */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException();
+        return codice + " - " + nome;
+    }
+
+    private static boolean isVuoto(String testo) {
+        return testo == null || testo.trim().isEmpty();
     }
 }
