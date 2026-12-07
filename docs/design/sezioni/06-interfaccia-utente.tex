@@ -1,0 +1,49 @@
+\subsection{Struttura}
+La grafica è scritta in JavaFX, costruita da codice (senza FXML) e segue il pattern \textbf{MVC}: il modello sono i servizi, le \emph{viste} costruiscono i controlli e li espongono con i getter, i \emph{controller} collegano i comandi ai servizi e mostrano i risultati (figura~\ref{fig:ui}). Le viste non contengono logica e i controller non costruiscono controlli: ognuno ha un solo compito.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrammi/classi-ui.pdf}
+\caption{Classi dell'interfaccia utente}
+\label{fig:ui}
+\end{figure}
+
+\begin{itemize}
+\item \texttt{FinestraPrincipale} è un \texttt{TabPane} con le tre sezioni Aule, Docenti e Prenotazioni (IU4.1). Quando si passa a una sezione chiama \texttt{aggiorna()} del suo controller, così, per esempio, le prenotazioni cancellate in cascata da Aule spariscono subito anche da Prenotazioni.
+\item \texttt{VistaAule} e \texttt{VistaDocenti} hanno la tabella, l'area di ricerca e, a lato, il \textbf{modulo} usato sia per l'inserimento sia per la modifica (IU1.2, IU2.2). \texttt{compilaModulo(null)} lo svuota per un nuovo elemento; \texttt{compilaModulo(elemento)} lo riempie e rende la chiave non modificabile. Il controller ricorda in quale dei due casi si trova con il campo \texttt{inModifica}.
+\item \texttt{VistaPrenotazioni} ha la tabella con i filtri per aula e docente (IU4.2) e un riquadro per la ricerca delle aule disponibili con il comando Prenota (IU3.2).
+\item \texttt{ModuloPrenotazione} è una finestra separata (\texttt{Stage}) per la nuova prenotazione (IU3.1). Il campo della data di termine è abilitato solo quando è spuntata la ricorrenza, con un \emph{binding} tra le due proprietà invece di un listener scritto a mano.
+\item Le prenotazioni hanno due controller perché sono due aree diverse: \texttt{ControllerPrenotazioni} gestisce consultazione e cancellazione (area 4), \texttt{ControllerInserimento} gestisce nuova prenotazione, serie con conflitti e ricerca delle aule disponibili (area 3). \texttt{ControllerInserimento} usa \texttt{ControllerPrenotazioni} per avere la vista e aggiornarla dopo un inserimento.
+\end{itemize}
+
+\subsection{Dialoghi comuni}
+Tutte le finestre di dialogo passano da \texttt{Dialoghi}, una classe con soli metodi statici:
+\begin{itemize}
+\item \texttt{informa} e \texttt{errore} per i messaggi di esito (IU4.7) e di errore (IU4.6, ED4.4);
+\item \texttt{conferma} prima di ogni cancellazione (IU4.3);
+\item \texttt{confermaCascata} per la finestra della cancellazione in cascata, con l'elenco e il numero delle prenotazioni non concluse (IU4.4);
+\item \texttt{scegli} per le scelte tra più comandi: la finestra dei conflitti di una serie (IU3.3) e la scelta tra ``Solo questa occorrenza'' e ``Questa e tutte le successive'' (IU4.5).
+\end{itemize}
+Avere le finestre in un solo punto evita di ripetere lo stesso codice in quattro controller (DRY) e fa sì che tutte le sezioni si comportino allo stesso modo (principio della minima sorpresa).
+
+\subsection{Gestione degli errori}
+I controller catturano le eccezioni dei servizi e le mostrano con \texttt{Dialoghi.errore}, lasciando il modulo aperto con i dati inseriti (IU4.6). Gli orari si scrivono nel formato \texttt{hh:mm}: se il testo non si può convertire in \texttt{LocalTime} il controller indica quale campo è sbagliato.
+
+\subsection{Corrispondenza con i requisiti di interfaccia}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Requisito} & \textbf{Classe} \\ \hline
+IU1.1, IU1.2 & \texttt{VistaAule}, \texttt{ControllerAule} \\ \hline
+IU2.1, IU2.2 & \texttt{VistaDocenti}, \texttt{ControllerDocenti} \\ \hline
+IU3.1 & \texttt{ModuloPrenotazione}, \texttt{ControllerInserimento} \\ \hline
+IU3.2 & \texttt{VistaPrenotazioni}, \texttt{ControllerInserimento} \\ \hline
+IU3.3 & \texttt{Dialoghi.scegli}, \texttt{ControllerInserimento} \\ \hline
+IU4.1 & \texttt{FinestraPrincipale} \\ \hline
+IU4.2 & \texttt{VistaPrenotazioni}, \texttt{ControllerPrenotazioni} \\ \hline
+IU4.3, IU4.4 & \texttt{Dialoghi.conferma}, \texttt{Dialoghi.confermaCascata} \\ \hline
+IU4.5 & \texttt{Dialoghi.scegli}, \texttt{ControllerPrenotazioni} \\ \hline
+IU4.6, IU4.7 & \texttt{Dialoghi.errore}, \texttt{Dialoghi.informa} \\ \hline
+IU4.8 & \texttt{Prenotazione.FORMATO\_DATA}, \texttt{FORMATO\_ORA} \\ \hline
+\end{tabular}
+\end{center}
