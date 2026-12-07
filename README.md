@@ -3,7 +3,8 @@
 Progetto per il corso di **Ingegneria del Software** (Università degli Studi di Salerno - DIEM).
 
 ## Struttura del Repository
-* `docs/`: Documentazione di specifica dei requisiti e diagrammi dei casi d'uso.
+* `docs/requisiti/`: Documento di specifica dei requisiti e diagrammi dei casi d'uso.
+* `docs/design/`: Documento di design, diagrammi delle classi e di sequenza (LaTeX + PlantUML).
 * `src/main/java/`: Codice sorgente dell'applicazione.
 * `src/test/java/`: Suite di unit test automatizzati (JUnit).
 
