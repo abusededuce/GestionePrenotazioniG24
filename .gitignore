@@ -48,6 +48,5 @@ nb-configuration.xml
 *.out
 *.synctex.gz
 docs/requisiti/G24-Requisiti.pdf
-docs/design/G24-Design.pdf
 
 archivio.dat
