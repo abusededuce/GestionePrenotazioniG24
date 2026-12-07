@@ -1,0 +1,73 @@
+@startuml classi-ui
+!include _stile.iuml
+title Interfaccia utente (MVC)
+left to right direction
+
+package ui {
+  class FinestraPrincipale {
+    + FinestraPrincipale(ca, cd, cp)
+  }
+  class VistaAule {
+    + compilaModulo(a : Aula)
+    + getTabella() : TableView<Aula>
+  }
+  class ControllerAule {
+    - inModifica : boolean
+    + aggiorna()
+    + getVista() : VistaAule
+  }
+  class VistaDocenti {
+    + compilaModulo(d : Docente)
+    + getTabella() : TableView<Docente>
+  }
+  class ControllerDocenti {
+    - inModifica : boolean
+    + aggiorna()
+    + getVista() : VistaDocenti
+  }
+  class VistaPrenotazioni {
+    + getTabella() : TableView<Prenotazione>
+    + getTabellaDisponibili() : TableView<Aula>
+  }
+  class ControllerPrenotazioni {
+    + aggiorna()
+    + getVista() : VistaPrenotazioni
+  }
+  class ModuloPrenotazione {
+    + precompila(aula, data, inizio, fine)
+  }
+  class ControllerInserimento
+  class Dialoghi <<utility>> {
+    + {static} informa(msg : String)
+    + {static} errore(msg : String)
+    + {static} conferma(msg : String) : boolean
+    + {static} confermaCascata(intestazione, prenotazioni) : boolean
+    + {static} scegli(intestazione, dettagli, opzioni...) : int
+  }
+}
+
+class BorderPane
+class TabPane
+class Stage
+
+VistaAule --|> BorderPane
+VistaDocenti --|> BorderPane
+VistaPrenotazioni --|> BorderPane
+FinestraPrincipale --|> TabPane
+ModuloPrenotazione --|> Stage
+
+FinestraPrincipale --> ControllerAule
+FinestraPrincipale --> ControllerDocenti
+FinestraPrincipale --> ControllerPrenotazioni
+ControllerAule --> "1" VistaAule
+ControllerDocenti --> "1" VistaDocenti
+ControllerPrenotazioni --> "1" VistaPrenotazioni
+ControllerInserimento --> "1" ControllerPrenotazioni
+ControllerInserimento ..> ModuloPrenotazione : crea
+ControllerAule ..> Dialoghi
+ControllerDocenti ..> Dialoghi
+ControllerPrenotazioni ..> Dialoghi
+ControllerInserimento ..> Dialoghi
+note bottom of ControllerAule : usa ServizioAule e\nServizioPrenotazioni
+note bottom of ControllerInserimento : usa i tre servizi
+@enduml
