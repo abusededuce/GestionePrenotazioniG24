@@ -1,63 +1,63 @@
-La tabella collega ogni requisito ai casi d'uso che lo realizzano e ai requisiti correlati. Le colonne \textbf{Componenti} (package, classi, metodi) e \textbf{Casi di test} saranno completate nelle fasi di design (7/12/2026) e di implementazione e testing (14/12/2026).
+La tabella collega ogni requisito ai casi d'uso che lo realizzano e ai requisiti correlati. La colonna \textbf{Componenti} indica le classi (e, dove serve, i metodi) che realizzano il requisito ed è stata completata nella fase di design; i nomi completi dei package e i contratti sono nel documento di design e nella documentazione Doxygen. La colonna \textbf{Casi di test} sarà completata nella fase di implementazione e testing (14/12/2026).
 
 \subsection{Funzionalità individuali}
-{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|P{1.3cm}|P{2.0cm}|P{1.8cm}|P{2.4cm}|P{1.6cm}|P{1.5cm}|}\hline
+{\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{|P{1.45cm}|P{1.4cm}|P{1.4cm}|P{1.9cm}|P{4.0cm}|P{1.0cm}|}\hline
 \textbf{Requisito} & \textbf{Priorità} & \textbf{Casi d'uso} & \textbf{Requisiti correlati} & \textbf{Componenti} & \textbf{Casi di test} \\ \hline
 \endhead
-FI1.1 & MUST & UC1.1 & ED1.1–ED1.4, IU1.1, IU1.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.2 & MUST & UC1.2 & ED1.1–ED1.4, IU1.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.3 & MUST & UC1.3 & FI1.4, IU4.3, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.4 & MUST & UC1.3, UC1.4 & FI1.3, FI2.4, IU4.4, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.5 & MUST & UC1.5 & IU1.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.6 & MUST & UC1.6 & IU1.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.7 & MUST & UC1.6 & ED1.2, IU1.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI1.8 & MUST & UC1.6 & ED1.3, IU1.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.1 & MUST & UC2.1 & ED2.1–ED2.3, IU2.1, IU2.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.2 & MUST & UC2.2 & ED2.1, IU2.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.3 & MUST & UC2.3 & FI2.4, IU4.3, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.4 & MUST & UC2.3, UC1.4 & FI2.3, FI1.4, IU4.4, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.5 & MUST & UC2.4 & IU2.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.6 & MUST & UC2.5 & FI2.5, IU2.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI2.7 & MUST & UC2.5 & ED2.2, IU2.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.1 & MUST & UC3.1 & ED3.4, ED3.5, ED3.8, IU3.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.2 & MUST & UC3.2 & ED3.1–ED3.5, IU3.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.3 & MUST & UC3.3 & ED3.6, ED3.7, IU3.1 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.4 & MUST & UC3.2, UC3.3, UC3.4 & ED3.8, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.5 & MUST & UC3.2, UC3.3, UC3.4 & ED3.8, NF7 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.6 & MUST & UC3.5 & FI3.3, IU3.3 & \textit{da definire} & \textit{da definire} \\ \hline
-FI3.7 & NICE TO HAVE & UC3.1, UC3.2 & FI3.1, IU3.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI4.1 & MUST & UC4.1 & IU4.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI4.2 & MUST & UC4.1 & FI4.3, IU4.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI4.3 & MUST & UC4.1 & FI4.2, IU4.2 & \textit{da definire} & \textit{da definire} \\ \hline
-FI4.4 & MUST & UC4.2 & IU4.3, IU4.5 & \textit{da definire} & \textit{da definire} \\ \hline
-FI4.5 & MUST & UC4.3 & ED3.7, IU4.5 & \textit{da definire} & \textit{da definire} \\ \hline
+FI1.1 & MUST & UC1.1 & ED1.1–ED1.4, IU1.1, IU1.2 & \texttt{Aula}, \texttt{ServizioAule}.\allowbreak\texttt{inserisciAula}, \texttt{Archivio}.\allowbreak\texttt{aggiungiAula}, \texttt{VistaAule}, \texttt{ControllerAule} & \textit{da definire} \\ \hline
+FI1.2 & MUST & UC1.2 & ED1.1–ED1.4, IU1.2 & \texttt{ServizioAule}.\allowbreak\texttt{modificaAula}, \texttt{Archivio}.\allowbreak\texttt{modificaAula}, \texttt{VistaAule}.\allowbreak\texttt{compilaModulo} & \textit{da definire} \\ \hline
+FI1.3 & MUST & UC1.3 & FI1.4, IU4.3, NF7 & \texttt{ServizioAule}.\allowbreak\texttt{cancellaAula}, \texttt{Archivio}.\allowbreak\texttt{rimuoviAula}, \texttt{Dialoghi}.\allowbreak\texttt{conferma} & \textit{da definire} \\ \hline
+FI1.4 & MUST & UC1.3, UC1.4 & FI1.3, FI2.4, IU4.4, NF7 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{getNonConcluse}, \texttt{Archivio}.\allowbreak\texttt{rimuoviAula}, \texttt{Dialoghi}.\allowbreak\texttt{confermaCascata} & \textit{da definire} \\ \hline
+FI1.5 & MUST & UC1.5 & IU1.1 & \texttt{ServizioAule}.\allowbreak\texttt{getAule}, \texttt{Aula}.\allowbreak\texttt{compareTo}, \texttt{VistaAule} & \textit{da definire} \\ \hline
+FI1.6 & MUST & UC1.6 & IU1.1 & \texttt{ServizioAule}.\allowbreak\texttt{cercaPerNome} & \textit{da definire} \\ \hline
+FI1.7 & MUST & UC1.6 & ED1.2, IU1.1 & \texttt{ServizioAule}.\allowbreak\texttt{cercaPerCodice} & \textit{da definire} \\ \hline
+FI1.8 & MUST & UC1.6 & ED1.3, IU1.1 & \texttt{ServizioAule}.\allowbreak\texttt{cercaPerCapienzaMinima} & \textit{da definire} \\ \hline
+FI2.1 & MUST & UC2.1 & ED2.1–ED2.3, IU2.1, IU2.2 & \texttt{Docente}, \texttt{ServizioDocenti}.\allowbreak\texttt{inserisciDocente}, \texttt{Archivio}.\allowbreak\texttt{aggiungiDocente}, \texttt{VistaDocenti}, \texttt{ControllerDocenti} & \textit{da definire} \\ \hline
+FI2.2 & MUST & UC2.2 & ED2.1, IU2.2 & \texttt{ServizioDocenti}.\allowbreak\texttt{modificaDocente}, \texttt{Archivio}.\allowbreak\texttt{modificaDocente}, \texttt{VistaDocenti}.\allowbreak\texttt{compilaModulo} & \textit{da definire} \\ \hline
+FI2.3 & MUST & UC2.3 & FI2.4, IU4.3, NF7 & \texttt{ServizioDocenti}.\allowbreak\texttt{cancellaDocente}, \texttt{Archivio}.\allowbreak\texttt{rimuoviDocente}, \texttt{Dialoghi}.\allowbreak\texttt{conferma} & \textit{da definire} \\ \hline
+FI2.4 & MUST & UC2.3, UC1.4 & FI2.3, FI1.4, IU4.4, NF7 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{getNonConcluse}, \texttt{Archivio}.\allowbreak\texttt{rimuoviDocente}, \texttt{Dialoghi}.\allowbreak\texttt{confermaCascata} & \textit{da definire} \\ \hline
+FI2.5 & MUST & UC2.4 & IU2.1 & \texttt{ServizioDocenti}.\allowbreak\texttt{getDocenti}, \texttt{Docente}.\allowbreak\texttt{compareTo}, \texttt{VistaDocenti} & \textit{da definire} \\ \hline
+FI2.6 & MUST & UC2.5 & FI2.5, IU2.1 & \texttt{ServizioDocenti}.\allowbreak\texttt{cercaPerCognome} & \textit{da definire} \\ \hline
+FI2.7 & MUST & UC2.5 & ED2.2, IU2.1 & \texttt{ServizioDocenti}.\allowbreak\texttt{cercaPerEmail} & \textit{da definire} \\ \hline
+FI3.1 & MUST & UC3.1 & ED3.4, ED3.5, ED3.8, IU3.2 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{cercaAuleDisponibili}, \texttt{Prenotazione}.\allowbreak\texttt{siSovrappone}, \texttt{VistaPrenotazioni}, \texttt{ControllerInserimento} & \textit{da definire} \\ \hline
+FI3.2 & MUST & UC3.2 & ED3.1–ED3.5, IU3.1 & \texttt{Prenotazione}, \texttt{ServizioPrenotazioni}.\allowbreak\texttt{inserisciPrenotazione}, \texttt{ModuloPrenotazione}, \texttt{ControllerInserimento} & \textit{da definire} \\ \hline
+FI3.3 & MUST & UC3.3 & ED3.6, ED3.7, IU3.1 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{creaOccorrenze}, \texttt{ServizioPrenotazioni}.\allowbreak\texttt{inserisciOccorrenze}, \texttt{Archivio}.\allowbreak\texttt{aggiungiPrenotazioni} & \textit{da definire} \\ \hline
+FI3.4 & MUST & UC3.2, UC3.3, UC3.4 & ED3.8, NF7 & \texttt{Prenotazione}.\allowbreak\texttt{isInConflittoCon}, \texttt{Archivio}.\allowbreak\texttt{trovaConflitti}, \texttt{SovrapposizioneException} & \textit{da definire} \\ \hline
+FI3.5 & MUST & UC3.2, UC3.3, UC3.4 & ED3.8, NF7 & \texttt{Prenotazione}.\allowbreak\texttt{isInConflittoCon}, \texttt{Archivio}.\allowbreak\texttt{trovaConflitti}, \texttt{SovrapposizioneException} & \textit{da definire} \\ \hline
+FI3.6 & MUST & UC3.5 & FI3.3, IU3.3 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{trovaConflitti}, \texttt{ControllerInserimento}, \texttt{Dialoghi}.\allowbreak\texttt{scegli} & \textit{da definire} \\ \hline
+FI3.7 & NICE TO HAVE & UC3.1, UC3.2 & FI3.1, IU3.2 & \texttt{ModuloPrenotazione}.\allowbreak\texttt{precompila}, \texttt{VistaPrenotazioni}, \texttt{ControllerInserimento} & \textit{da definire} \\ \hline
+FI4.1 & MUST & UC4.1 & IU4.2 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{getPrenotazioni}, \texttt{Prenotazione}.\allowbreak\texttt{compareTo}, \texttt{VistaPrenotazioni} & \textit{da definire} \\ \hline
+FI4.2 & MUST & UC4.1 & FI4.3, IU4.2 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{getPrenotazioni}, \texttt{VistaPrenotazioni}, \texttt{ControllerPrenotazioni} & \textit{da definire} \\ \hline
+FI4.3 & MUST & UC4.1 & FI4.2, IU4.2 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{getPrenotazioni}, \texttt{VistaPrenotazioni}, \texttt{ControllerPrenotazioni} & \textit{da definire} \\ \hline
+FI4.4 & MUST & UC4.2 & IU4.3, IU4.5 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{cancellaPrenotazione}, \texttt{Prenotazione}.\allowbreak\texttt{isConclusa}, \texttt{ControllerPrenotazioni} & \textit{da definire} \\ \hline
+FI4.5 & MUST & UC4.3 & ED3.7, IU4.5 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{cancellaOccorrenze\-Successive}, \texttt{Archivio}.\allowbreak\texttt{rimuoviPrenotazioni}, \texttt{Dialoghi}.\allowbreak\texttt{scegli} & \textit{da definire} \\ \hline
 FI4.6 & NICE TO HAVE (rimandato) & — & C6 & — & — \\ \hline
 \end{longtable}
 }
 
 \subsection{Esigenze di dati, interfaccia utente e requisiti non funzionali}
-{\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|P{2.0cm}|P{2.9cm}|P{2.1cm}|P{1.8cm}|P{2.1cm}|}\hline
+{\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{|P{1.9cm}|P{1.9cm}|P{1.7cm}|P{4.25cm}|P{1.6cm}|}\hline
 \textbf{Requisito} & \textbf{Casi d'uso} & \textbf{Requisiti correlati} & \textbf{Componenti} & \textbf{Casi di test / verifica} \\ \hline
 \endhead
-ED1.1–ED1.4 & UC1.1, UC1.2 & FI1.1, FI1.2 & \textit{da definire} & \textit{da definire} \\ \hline
-ED2.1–ED2.3 & UC2.1, UC2.2, UC2.5 & FI2.1, FI2.2, FI2.7 & \textit{da definire} & \textit{da definire} \\ \hline
-ED3.1–ED3.3 & UC3.2, UC3.3 & FI3.2, FI3.3 & \textit{da definire} & \textit{da definire} \\ \hline
-ED3.4, ED3.5 & UC3.1, UC3.2, UC3.3 & FI3.1, FI3.2, FI3.3 & \textit{da definire} & \textit{da definire} \\ \hline
-ED3.6, ED3.7 & UC3.3, UC3.5, UC4.3 & FI3.3, FI3.6, FI4.5 & \textit{da definire} & \textit{da definire} \\ \hline
-ED3.8 & UC3.1, UC3.4 & FI3.1, FI3.4, FI3.5 & \textit{da definire} & \textit{da definire} \\ \hline
-ED4.1–ED4.3 & tutti i casi d'uso che modificano l'archivio & NF8 & \textit{da definire} & \textit{da definire} \\ \hline
-ED4.4 & FC2 (casi d'uso che modificano l'archivio) & NF8 & \textit{da definire} & \textit{da definire} \\ \hline
-ED4.5 & avvio dell'applicazione (precondizione comune) & ED4.2 & \textit{da definire} & \textit{da definire} \\ \hline
-IU1.1, IU1.2 & UC1.1, UC1.2, UC1.3, UC1.5, UC1.6 & FI1.1–FI1.8 & \textit{da definire} & verifica manuale della GUI \\ \hline
-IU2.1, IU2.2 & UC2.1, UC2.2, UC2.3, UC2.4, UC2.5 & FI2.1–FI2.7 & \textit{da definire} & verifica manuale della GUI \\ \hline
-IU3.1–IU3.3 & UC3.1, UC3.2, UC3.3, UC3.5 & FI3.1–FI3.7 & \textit{da definire} & verifica manuale della GUI \\ \hline
-IU4.1–IU4.8 & tutti & — & \textit{da definire} & verifica manuale della GUI \\ \hline
+ED1.1–ED1.4 & UC1.1, UC1.2 & FI1.1, FI1.2 & \texttt{Aula} & \textit{da definire} \\ \hline
+ED2.1–ED2.3 & UC2.1, UC2.2, UC2.5 & FI2.1, FI2.2, FI2.7 & \texttt{Docente} & \textit{da definire} \\ \hline
+ED3.1–ED3.3 & UC3.2, UC3.3 & FI3.2, FI3.3 & \texttt{Prenotazione}, \texttt{TipoAttivita}; \texttt{Archivio} (ED3.2) & \textit{da definire} \\ \hline
+ED3.4, ED3.5 & UC3.1, UC3.2, UC3.3 & FI3.1, FI3.2, FI3.3 & \texttt{Prenotazione} (ED3.4); \texttt{ServizioPrenotazioni} (ED3.5) & \textit{da definire} \\ \hline
+ED3.6, ED3.7 & UC3.3, UC3.5, UC4.3 & FI3.3, FI3.6, FI4.5 & \texttt{ServizioPrenotazioni}.\allowbreak\texttt{creaOccorrenze}, \texttt{Prenotazione}.\allowbreak\texttt{isRicorrente}, \texttt{ServizioPrenotazioni}.\allowbreak\texttt{cancellaOccorrenze\-Successive} & \textit{da definire} \\ \hline
+ED3.8 & UC3.1, UC3.4 & FI3.1, FI3.4, FI3.5 & \texttt{Prenotazione}.\allowbreak\texttt{siSovrappone} & \textit{da definire} \\ \hline
+ED4.1–ED4.3 & tutti i casi d'uso che modificano l'archivio & NF8 & \texttt{Archivio}, \texttt{Persistenza}, \texttt{ArchivioFile} & \textit{da definire} \\ \hline
+ED4.4 & FC2 (casi d'uso che modificano l'archivio) & NF8 & \texttt{Archivio} (salvataggio con ripristino); \texttt{ArchivioException}, \texttt{Dialoghi}.\allowbreak\texttt{errore} & \textit{da definire} \\ \hline
+ED4.5 & avvio dell'applicazione (precondizione comune) & ED4.2 & \texttt{ArchivioFile}.\allowbreak\texttt{carica}, \texttt{ArchivioException}, \texttt{Main} & \textit{da definire} \\ \hline
+IU1.1, IU1.2 & UC1.1, UC1.2, UC1.3, UC1.5, UC1.6 & FI1.1–FI1.8 & \texttt{VistaAule}, \texttt{ControllerAule} & verifica manuale della GUI \\ \hline
+IU2.1, IU2.2 & UC2.1, UC2.2, UC2.3, UC2.4, UC2.5 & FI2.1–FI2.7 & \texttt{VistaDocenti}, \texttt{ControllerDocenti} & verifica manuale della GUI \\ \hline
+IU3.1–IU3.3 & UC3.1, UC3.2, UC3.3, UC3.5 & FI3.1–FI3.7 & \texttt{ModuloPrenotazione}, \texttt{VistaPrenotazioni}, \texttt{ControllerInserimento}, \texttt{Dialoghi}.\allowbreak\texttt{scegli} & verifica manuale della GUI \\ \hline
+IU4.1–IU4.8 & tutti & — & \texttt{FinestraPrincipale}, \texttt{VistaPrenotazioni}, \texttt{ControllerPrenotazioni}, \texttt{Dialoghi}; formati in \texttt{Prenotazione} & verifica manuale della GUI \\ \hline
 NF1–NF6 & — & — & intero progetto & \texttt{mvn compile}, \texttt{mvn test}, \texttt{mvn package}, \texttt{doxygen Doxyfile}, repository GitHub \\ \hline
-NF7 & UC1.3, UC1.4, UC2.3, UC3.2–UC3.5 & FI1.3, FI1.4, FI2.3, FI2.4, FI3.4, FI3.5 & \textit{da definire} & \textit{da definire} \\ \hline
-NF8 & tutti i casi d'uso che modificano l'archivio & ED4.3 & \textit{da definire} & \textit{da definire} \\ \hline
-NF9 & UC1.5, UC1.6, UC2.4, UC2.5, UC3.1–UC3.3, UC4.1 & — & \textit{da definire} & test con archivio di dimensione massima \\ \hline
+NF7 & UC1.3, UC1.4, UC2.3, UC3.2–UC3.5 & FI1.3, FI1.4, FI2.3, FI2.4, FI3.4, FI3.5 & \texttt{Archivio} (invarianti); \texttt{Prenotazione}.\allowbreak\texttt{isInConflittoCon} & \textit{da definire} \\ \hline
+NF8 & tutti i casi d'uso che modificano l'archivio & ED4.3 & \texttt{Archivio} (salvataggio dopo ogni modifica); \texttt{ArchivioFile}.\allowbreak\texttt{salva} & \textit{da definire} \\ \hline
+NF9 & UC1.5, UC1.6, UC2.4, UC2.5, UC3.1–UC3.3, UC4.1 & — & \texttt{Archivio} (mappe per chiave) & test con archivio di dimensione massima \\ \hline
 NF10 & — & NF1, NF2 & — & esecuzione su Windows, macOS e Linux \\ \hline
 \end{longtable}
 }

@@ -1,0 +1,23 @@
+\subsection{Approccio}
+Ogni classe che non fa parte della grafica avrà la sua classe di test JUnit~5 \texttt{NomeClasseTest} nello stesso package, in \texttt{src/test/java}. I test seguono un approccio \textbf{bottom-up}: prima le classi senza dipendenze (\texttt{Aula}, \texttt{Docente}, \texttt{Prenotazione}), poi \texttt{Archivio}, poi i servizi e infine la persistenza su file. Ogni classe di test prepara i dati in un metodo \texttt{@BeforeEach}.
+
+I casi di test si scelgono con le \textbf{classi di equivalenza} e il \textbf{boundary testing} sui confini tra le classi. L'oracolo sono le postcondizioni e gli invarianti scritti nei commenti Doxygen.
+
+\subsection{Casi limite principali}
+\begin{itemize}
+\item \texttt{Aula}: capienza 0 (rifiutata) e 1 (accettata); piano negativo e 0 (accettati); codice con spazi o minuscole (memorizzato pulito e in maiuscolo); più campi sbagliati insieme (tutti nel messaggio).
+\item \texttt{Docente}: e-mail \texttt{@unisa.it}, \texttt{@studenti.unisa.it} e senza parte locale; maiuscole nell'e-mail; ordinamento a parità di cognome.
+\item \texttt{Prenotazione}: fine uguale all'inizio (rifiutata) e un minuto dopo; sovrapposizione con prenotazioni consecutive (no), contenute, parzialmente sovrapposte e in altra data; \texttt{isConclusa} con fine uguale ad adesso, un minuto prima e un minuto dopo.
+\item \texttt{Archivio}: chiave duplicata con maiuscole diverse; cascata di aula e docente (anche delle prenotazioni concluse); aggiunta di una lista con conflitto interno (nessuna registrata); ripristino dopo un salvataggio fallito, con una \texttt{Persistenza} di prova (\emph{stub}) che lancia sempre \texttt{ArchivioException}.
+\item \texttt{ServizioPrenotazioni}: data di termine a 6 e a 7 giorni dalla prima; serie con l'ultima occorrenza proprio sulla data di termine; prenotazione che inizia nel passato; cancellazione delle occorrenze successive dalla prima, da una centrale e dall'ultima; ricerca delle aule disponibili con prenotazioni consecutive alla fascia cercata.
+\item \texttt{ServizioAule}, \texttt{ServizioDocenti}: ricerche senza risultati, con testo in maiuscolo, con capienza minima uguale alla capienza di un'aula.
+\end{itemize}
+
+\subsection{Test di integrazione}
+\begin{itemize}
+\item \texttt{ArchivioFileTest}: salva un archivio con aule, docenti e prenotazioni in un file temporaneo e lo ricarica, controllando che i dati siano uguali; carica un file inesistente (archivio vuoto) e un file con contenuto non valido (\texttt{ArchivioException}, file invariato).
+\item Test dei servizi con un \texttt{Archivio} vero (senza stub): verificano insieme servizio, archivio e classi del dominio, per esempio una serie con conflitti seguita dall'inserimento delle sole occorrenze libere.
+\end{itemize}
+
+\subsection{Classi di test previste}
+\texttt{AulaTest}, \texttt{DocenteTest}, \texttt{PrenotazioneTest}, \texttt{TipoAttivitaTest}, \texttt{ArchivioTest}, \texttt{ArchivioFileTest}, \texttt{ServizioAuleTest}, \texttt{ServizioDocentiTest}, \texttt{ServizioPrenotazioniTest}. Le eccezioni si verificano dentro i test delle classi che le lanciano, con \texttt{assertThrows} e controllando il loro contenuto (per esempio la lista dei conflitti di \texttt{SovrapposizioneException}). La grafica (\texttt{ui}) e \texttt{Main} sono escluse, come prevede la traccia, e si provano a mano durante la demo.

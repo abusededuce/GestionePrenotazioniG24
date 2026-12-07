@@ -1,0 +1,45 @@
+@startuml seq-inserisci-docente
+!include _stile.iuml
+title Inserimento di un docente (UC2.1)
+
+actor Operatore
+participant ":ControllerDocenti" as ctrl
+participant ":VistaDocenti" as vista
+participant "d :Docente" as doc
+participant ":ServizioDocenti" as serv
+participant "archivio :Archivio" as arch
+participant "Dialoghi" as dlg
+
+Operatore -> ctrl : Nuovo docente
+activate ctrl
+ctrl -> vista : compilaModulo(null)
+deactivate ctrl
+Operatore -> ctrl : compila e-mail, nome, cognome e preme Salva
+activate ctrl
+ctrl -> vista : legge i campi del modulo
+ctrl -> doc ** : new Docente(email, nome, cognome)
+alt dati non validi (ED2.1, ED2.3)
+  doc --> ctrl : DatiNonValidiException
+  ctrl -> dlg : errore(vincoli non rispettati)
+  note right of ctrl : il modulo resta aperto\ncon i dati inseriti (IU4.6)
+else dati validi
+  ctrl -> serv : inserisciDocente(d)
+  activate serv
+  serv -> arch : aggiungiDocente(d)
+  activate arch
+  alt e-mail già registrata
+    arch --> serv : DatiNonValidiException
+    serv --> ctrl : DatiNonValidiException
+    ctrl -> dlg : errore(messaggio)
+  else e-mail nuova
+    arch -> arch : registra d e salva\n(vedi sezione 4)
+    arch --> serv
+    deactivate arch
+    serv --> ctrl
+    deactivate serv
+    ctrl -> dlg : informa("Docente inserito")
+    ctrl -> ctrl : aggiorna()
+  end
+end
+deactivate ctrl
+@enduml
