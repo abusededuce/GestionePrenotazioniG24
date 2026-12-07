@@ -1,0 +1,43 @@
+\subsection{Ruolo dei servizi}
+I servizi sono tre, uno per argomento (figura~\ref{fig:servizi}). Ricevono l'\texttt{Archivio} nel costruttore (lo stesso oggetto per tutti e tre) e contengono le regole che valgono \emph{al momento dell'operazione}, mentre l'archivio contiene i vincoli che valgono sempre. Per esempio ``nessuna prenotazione nel passato'' (ED3.5) si controlla quando si inserisce, ma una prenotazione registrata ieri per oggi alle 9 resta valida anche dopo le 9: per questo il controllo sta in \texttt{ServizioPrenotazioni} e non in \texttt{Archivio}.
+
+La grafica usa solo i servizi, mai direttamente l'archivio: i controller non devono sapere come sono memorizzati i dati.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{diagrammi/classi-servizi.pdf}
+\caption{Servizi}
+\label{fig:servizi}
+\end{figure}
+
+\subsection{ServizioAule e ServizioDocenti}
+Hanno la stessa struttura. Le ricerche filtrano la lista restituita dall'archivio: nome e cognome contengono il testo cercato, senza distinguere maiuscole e minuscole (FI1.6, FI2.6); codice ed e-mail devono essere uguali (FI1.7, FI2.7); la capienza deve essere almeno quella indicata (FI1.8). Ogni criterio ha il suo metodo, invece di un unico metodo con un parametro che dice quale criterio usare: così non c'è accoppiamento per controllo e ogni metodo è breve.
+
+Inserimento, modifica e cancellazione passano all'archivio, che controlla i vincoli e salva. L'oggetto \texttt{Aula} o \texttt{Docente} da inserire lo crea il controller con i dati del modulo, quindi è già valido quando arriva al servizio. La figura~\ref{fig:inserisci-docente} mostra il percorso completo dell'inserimento di un docente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{diagrammi/seq-inserisci-docente.pdf}
+\caption{Inserimento di un docente}
+\label{fig:inserisci-docente}
+\end{figure}
+
+\subsection{ServizioPrenotazioni}
+Raccoglie tutte le operazioni sulle prenotazioni.
+\begin{itemize}
+\item \textbf{Consultazione} (FI4.1--FI4.3): \texttt{getPrenotazioni(codiceAula, emailDocente)} restituisce le prenotazioni ordinate, filtrate per aula e/o docente; un parametro \texttt{null} significa ``nessun filtro''. \texttt{getNonConcluse} fa lo stesso ma tiene solo le non concluse: lo usano i controller di aule e docenti per decidere se mostrare la finestra della cascata.
+\item \textbf{Aule disponibili} (FI3.1): \texttt{cercaAuleDisponibili} tiene le aule per cui nessuna prenotazione risponde vero a \texttt{siSovrappone(data, inizio, fine)}.
+\item \textbf{Prenotazione singola} (FI3.2): \texttt{inserisciPrenotazione} controlla che non inizi nel passato e la passa all'archivio, che controlla le sovrapposizioni.
+\item \textbf{Serie} (FI3.3): \texttt{creaOccorrenze} controlla la data di termine (almeno 7 giorni dopo la prima data, ED3.6, C18), genera un identificativo di serie e crea un'occorrenza ogni \texttt{GIORNI\_RICORRENZA} giorni fino alla data di termine inclusa. Le occorrenze non vengono ancora registrate: prima il controller cerca i conflitti di ognuna con \texttt{trovaConflitti} e, se ce ne sono, chiede all'Operatore cosa fare (FI3.6). Poi \texttt{inserisciOccorrenze} registra le occorrenze scelte con un'unica operazione (figura~\ref{fig:ricorrente}).
+\item \textbf{Cancellazione} (FI4.4, FI4.5): \texttt{cancellaPrenotazione} toglie una sola prenotazione; \texttt{cancellaOccorrenzeSuccessive} toglie l'occorrenza indicata e quelle della stessa serie con data successiva. Entrambi rifiutano le prenotazioni concluse (C16).
+\end{itemize}
+Il motivo di un conflitto (aula occupata o docente impegnato) non ha bisogno di una classe: si ricava confrontando aula e docente della prenotazione nuova con quella esistente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrammi/seq-prenotazione-ricorrente.pdf}
+\caption{Inserimento di una prenotazione ricorrente con conflitti}
+\label{fig:ricorrente}
+\end{figure}
+
+Il momento attuale si legge con \texttt{LocalDateTime.now()} dentro il servizio e si passa a \texttt{Prenotazione.isConclusa(adesso)}. Nei test del servizio si usano date relative a oggi (per esempio \texttt{LocalDate.now().plusDays(1)}), mentre i casi limite esatti si provano direttamente su \texttt{Prenotazione}.
