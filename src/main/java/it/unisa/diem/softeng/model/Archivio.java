@@ -5,6 +5,7 @@ import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
 import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +20,8 @@ import java.util.Map;
  * modificare, così un'eccezione lascia l'archivio invariato.
  *
  * Aule e docenti stanno in mappe con la chiave (codice, e-mail), che rendono
- * immediato il controllo dei duplicati. Tutto l'oggetto viene salvato su file e la persistenza è transient perché non fa parte
- * dei dati.
+ * immediato il controllo dei duplicati. Tutto l'oggetto viene salvato su file;
+ * la persistenza è transient perché non fa parte dei dati.
  *
  * @invariant non ci sono due aule con lo stesso codice né due docenti con la stessa e-mail.
  * @invariant ogni prenotazione si riferisce a un'aula e a un docente registrati (ED3.2).
@@ -29,6 +30,13 @@ import java.util.Map;
 public class Archivio implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
+    private static final String ERRORE_AULA_DUPLICATA = "Esiste già un'aula con codice %s.";
+    private static final String ERRORE_AULA_ASSENTE = "Nessuna aula registrata con codice %s.";
+    private static final String ERRORE_DOCENTE_DUPLICATO = "Esiste già un docente con e-mail %s.";
+    private static final String ERRORE_DOCENTE_ASSENTE = "Nessun docente registrato con e-mail %s.";
+    private static final String ERRORE_PRENOTAZIONE_ASSENTE = "Prenotazione non registrata: %s.";
+    private static final String ERRORE_SOVRAPPOSIZIONE = "La prenotazione si sovrappone ad altre prenotazioni.";
 
     private Map<String, Aula> aule = new HashMap<>();
     private Map<String, Docente> docenti = new HashMap<>();
@@ -59,7 +67,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Aula> getAule() {
-        throw new UnsupportedOperationException();
+        List<Aula> lista = new ArrayList<>(aule.values());
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
@@ -70,7 +80,10 @@ public class Archivio implements Serializable {
      * @return l'aula, oppure null se non è registrata.
      */
     public Aula getAula(String codice) {
-        throw new UnsupportedOperationException();
+        if (codice == null) {
+            return null;
+        }
+        return aule.get(codice.trim().toUpperCase());
     }
 
     /**
@@ -79,7 +92,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Docente> getDocenti() {
-        throw new UnsupportedOperationException();
+        List<Docente> lista = new ArrayList<>(docenti.values());
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
@@ -90,7 +105,10 @@ public class Archivio implements Serializable {
      * @return il docente, oppure null se non è registrato.
      */
     public Docente getDocente(String email) {
-        throw new UnsupportedOperationException();
+        if (email == null) {
+            return null;
+        }
+        return docenti.get(email.trim().toLowerCase());
     }
 
     /**
@@ -99,7 +117,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Prenotazione> getPrenotazioni() {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> lista = new ArrayList<>(prenotazioni);
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
@@ -110,7 +130,14 @@ public class Archivio implements Serializable {
      * @return prenotazioni p con nuova.isInConflittoCon(p), ordinate; lista vuota se non ce ne sono.
      */
     public List<Prenotazione> trovaConflitti(Prenotazione nuova) {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> conflitti = new ArrayList<>();
+        for (Prenotazione registrata : prenotazioni) {
+            if (nuova.isInConflittoCon(registrata)) {
+                conflitti.add(registrata);
+            }
+        }
+        Collections.sort(conflitti);
+        return conflitti;
     }
 
     /**
@@ -125,7 +152,14 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void aggiungiAula(Aula aula) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        if (aule.containsKey(aula.getCodice())) {
+            throw new DatiNonValidiException(String.format(ERRORE_AULA_DUPLICATA, aula.getCodice()));
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        aule.put(aula.getCodice(), aula);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -140,7 +174,12 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void modificaAula(Aula aula) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        controllaAula(aula.getCodice());
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        aule.put(aula.getCodice(), aula);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -157,7 +196,13 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void rimuoviAula(String codice) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        Aula aula = controllaAula(codice);
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        aule.remove(aula.getCodice());
+        prenotazioni.removeIf(prenotazione -> prenotazione.getCodiceAula().equals(aula.getCodice()));
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -172,7 +217,14 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void aggiungiDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        if (docenti.containsKey(docente.getEmail())) {
+            throw new DatiNonValidiException(String.format(ERRORE_DOCENTE_DUPLICATO, docente.getEmail()));
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.put(docente.getEmail(), docente);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -187,7 +239,12 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void modificaDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        controllaDocente(docente.getEmail());
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.put(docente.getEmail(), docente);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -201,7 +258,13 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void rimuoviDocente(String email) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        Docente docente = controllaDocente(email);
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.remove(docente.getEmail());
+        prenotazioni.removeIf(prenotazione -> prenotazione.getEmailDocente().equals(docente.getEmail()));
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -221,7 +284,28 @@ public class Archivio implements Serializable {
      */
     public void aggiungiPrenotazioni(List<Prenotazione> nuove)
             throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
-        throw new UnsupportedOperationException();
+        for (Prenotazione nuova : nuove) {
+            controllaAula(nuova.getCodiceAula());
+            controllaDocente(nuova.getEmailDocente());
+        }
+        List<Prenotazione> conflitti = new ArrayList<>();
+        for (int i = 0; i < nuove.size(); i++) {
+            conflitti.addAll(trovaConflitti(nuove.get(i)));
+            // anche le prenotazioni della lista non devono sovrapporsi tra loro
+            for (int j = i + 1; j < nuove.size(); j++) {
+                if (nuove.get(i).isInConflittoCon(nuove.get(j))) {
+                    conflitti.add(nuove.get(j));
+                }
+            }
+        }
+        if (!conflitti.isEmpty()) {
+            throw new SovrapposizioneException(ERRORE_SOVRAPPOSIZIONE, conflitti);
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        prenotazioni.addAll(nuove);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -237,6 +321,47 @@ public class Archivio implements Serializable {
      */
     public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere)
             throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        for (Prenotazione prenotazione : daRimuovere) {
+            if (!prenotazioni.contains(prenotazione)) {
+                throw new DatiNonValidiException(String.format(ERRORE_PRENOTAZIONE_ASSENTE, prenotazione));
+            }
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        prenotazioni.removeAll(daRimuovere);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+    }
+
+    private Aula controllaAula(String codice) throws DatiNonValidiException {
+        Aula aula = getAula(codice);
+        if (aula == null) {
+            throw new DatiNonValidiException(String.format(ERRORE_AULA_ASSENTE, codice));
+        }
+        return aula;
+    }
+
+    private Docente controllaDocente(String email) throws DatiNonValidiException {
+        Docente docente = getDocente(email);
+        if (docente == null) {
+            throw new DatiNonValidiException(String.format(ERRORE_DOCENTE_ASSENTE, email));
+        }
+        return docente;
+    }
+
+    // se il salvataggio fallisce rimette le copie fatte prima della modifica (ED4.3, ED4.4)
+    private void salva(Map<String, Aula> copiaAule, Map<String, Docente> copiaDocenti,
+            List<Prenotazione> copiaPrenotazioni) throws ArchivioException {
+        if (persistenza == null) {
+            return;
+        }
+        try {
+            persistenza.salva(this);
+        } catch (ArchivioException ex) {
+            aule = copiaAule;
+            docenti = copiaDocenti;
+            prenotazioni = copiaPrenotazioni;
+            throw ex;
+        }
     }
 }
