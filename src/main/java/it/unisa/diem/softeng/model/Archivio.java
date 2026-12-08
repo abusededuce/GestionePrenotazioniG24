@@ -5,6 +5,7 @@ import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
 import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +20,8 @@ import java.util.Map;
  * modificare, così un'eccezione lascia l'archivio invariato.
  *
  * Aule e docenti stanno in mappe con la chiave (codice, e-mail), che rendono
- * immediato il controllo dei duplicati. Tutto l'oggetto viene salvato su file e la persistenza è transient perché non fa parte
- * dei dati.
+ * immediato il controllo dei duplicati. Tutto l'oggetto viene salvato su file;
+ * la persistenza è transient perché non fa parte dei dati.
  *
  * @invariant non ci sono due aule con lo stesso codice né due docenti con la stessa e-mail.
  * @invariant ogni prenotazione si riferisce a un'aula e a un docente registrati (ED3.2).
@@ -59,7 +60,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Aula> getAule() {
-        throw new UnsupportedOperationException();
+        List<Aula> lista = new ArrayList<>(aule.values());
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
@@ -70,7 +73,10 @@ public class Archivio implements Serializable {
      * @return l'aula, oppure null se non è registrata.
      */
     public Aula getAula(String codice) {
-        throw new UnsupportedOperationException();
+        if (codice == null) {
+            return null;
+        }
+        return aule.get(codice.trim().toUpperCase());
     }
 
     /**
@@ -79,7 +85,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Docente> getDocenti() {
-        throw new UnsupportedOperationException();
+        List<Docente> lista = new ArrayList<>(docenti.values());
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
@@ -90,7 +98,10 @@ public class Archivio implements Serializable {
      * @return il docente, oppure null se non è registrato.
      */
     public Docente getDocente(String email) {
-        throw new UnsupportedOperationException();
+        if (email == null) {
+            return null;
+        }
+        return docenti.get(email.trim().toLowerCase());
     }
 
     /**
@@ -99,7 +110,9 @@ public class Archivio implements Serializable {
      * @return nuova lista; modificarla non cambia l'archivio.
      */
     public List<Prenotazione> getPrenotazioni() {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> lista = new ArrayList<>(prenotazioni);
+        Collections.sort(lista);
+        return lista;
     }
 
     /**
