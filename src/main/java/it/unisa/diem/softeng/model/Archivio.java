@@ -35,6 +35,8 @@ public class Archivio implements Serializable {
     private static final String ERRORE_AULA_ASSENTE = "Nessuna aula registrata con codice %s.";
     private static final String ERRORE_DOCENTE_DUPLICATO = "Esiste già un docente con e-mail %s.";
     private static final String ERRORE_DOCENTE_ASSENTE = "Nessun docente registrato con e-mail %s.";
+    private static final String ERRORE_PRENOTAZIONE_ASSENTE = "Prenotazione non registrata: %s.";
+    private static final String ERRORE_SOVRAPPOSIZIONE = "La prenotazione si sovrappone ad altre prenotazioni.";
 
     private Map<String, Aula> aule = new HashMap<>();
     private Map<String, Docente> docenti = new HashMap<>();
@@ -128,7 +130,14 @@ public class Archivio implements Serializable {
      * @return prenotazioni p con nuova.isInConflittoCon(p), ordinate; lista vuota se non ce ne sono.
      */
     public List<Prenotazione> trovaConflitti(Prenotazione nuova) {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> conflitti = new ArrayList<>();
+        for (Prenotazione registrata : prenotazioni) {
+            if (nuova.isInConflittoCon(registrata)) {
+                conflitti.add(registrata);
+            }
+        }
+        Collections.sort(conflitti);
+        return conflitti;
     }
 
     /**
@@ -275,7 +284,28 @@ public class Archivio implements Serializable {
      */
     public void aggiungiPrenotazioni(List<Prenotazione> nuove)
             throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
-        throw new UnsupportedOperationException();
+        for (Prenotazione nuova : nuove) {
+            controllaAula(nuova.getCodiceAula());
+            controllaDocente(nuova.getEmailDocente());
+        }
+        List<Prenotazione> conflitti = new ArrayList<>();
+        for (int i = 0; i < nuove.size(); i++) {
+            conflitti.addAll(trovaConflitti(nuove.get(i)));
+            // anche le prenotazioni della lista non devono sovrapporsi tra loro
+            for (int j = i + 1; j < nuove.size(); j++) {
+                if (nuove.get(i).isInConflittoCon(nuove.get(j))) {
+                    conflitti.add(nuove.get(j));
+                }
+            }
+        }
+        if (!conflitti.isEmpty()) {
+            throw new SovrapposizioneException(ERRORE_SOVRAPPOSIZIONE, conflitti);
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        prenotazioni.addAll(nuove);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -291,7 +321,16 @@ public class Archivio implements Serializable {
      */
     public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere)
             throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        for (Prenotazione prenotazione : daRimuovere) {
+            if (!prenotazioni.contains(prenotazione)) {
+                throw new DatiNonValidiException(String.format(ERRORE_PRENOTAZIONE_ASSENTE, prenotazione));
+            }
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        prenotazioni.removeAll(daRimuovere);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     private Aula controllaAula(String codice) throws DatiNonValidiException {
