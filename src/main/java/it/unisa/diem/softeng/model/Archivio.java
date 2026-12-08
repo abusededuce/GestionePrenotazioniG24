@@ -33,6 +33,8 @@ public class Archivio implements Serializable {
 
     private static final String ERRORE_AULA_DUPLICATA = "Esiste già un'aula con codice %s.";
     private static final String ERRORE_AULA_ASSENTE = "Nessuna aula registrata con codice %s.";
+    private static final String ERRORE_DOCENTE_DUPLICATO = "Esiste già un docente con e-mail %s.";
+    private static final String ERRORE_DOCENTE_ASSENTE = "Nessun docente registrato con e-mail %s.";
 
     private Map<String, Aula> aule = new HashMap<>();
     private Map<String, Docente> docenti = new HashMap<>();
@@ -206,7 +208,14 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void aggiungiDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        if (docenti.containsKey(docente.getEmail())) {
+            throw new DatiNonValidiException(String.format(ERRORE_DOCENTE_DUPLICATO, docente.getEmail()));
+        }
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.put(docente.getEmail(), docente);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -221,7 +230,12 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void modificaDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        controllaDocente(docente.getEmail());
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.put(docente.getEmail(), docente);
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -235,7 +249,13 @@ public class Archivio implements Serializable {
      * @throws ArchivioException se il salvataggio non riesce; l'archivio resta invariato.
      */
     public void rimuoviDocente(String email) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        Docente docente = controllaDocente(email);
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        docenti.remove(docente.getEmail());
+        prenotazioni.removeIf(prenotazione -> prenotazione.getEmailDocente().equals(docente.getEmail()));
+        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
     }
 
     /**
@@ -280,6 +300,14 @@ public class Archivio implements Serializable {
             throw new DatiNonValidiException(String.format(ERRORE_AULA_ASSENTE, codice));
         }
         return aula;
+    }
+
+    private Docente controllaDocente(String email) throws DatiNonValidiException {
+        Docente docente = getDocente(email);
+        if (docente == null) {
+            throw new DatiNonValidiException(String.format(ERRORE_DOCENTE_ASSENTE, email));
+        }
+        return docente;
     }
 
     // se il salvataggio fallisce rimette le copie fatte prima della modifica (ED4.3, ED4.4)
