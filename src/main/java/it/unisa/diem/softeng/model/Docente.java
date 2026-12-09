@@ -18,6 +18,12 @@ public class Docente implements Comparable<Docente>, Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private static final String ERRORE_EMAIL = "L'e-mail è obbligatoria.";
+    private static final String ERRORE_FORMATO_EMAIL = "L'e-mail deve avere la forma nome" + DOMINIO_EMAIL
+            + ", senza spazi.";
+    private static final String ERRORE_NOME = "Il nome è obbligatorio.";
+    private static final String ERRORE_COGNOME = "Il cognome è obbligatorio.";
+
     private final String email;
     private final String nome;
     private final String cognome;
@@ -35,7 +41,24 @@ public class Docente implements Comparable<Docente>, Serializable {
      *         non ha la forma parte-locale@unisa.it con parte locale senza spazi.
      */
     public Docente(String email, String nome, String cognome) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        StringBuilder errori = new StringBuilder();
+        if (isVuoto(email)) {
+            errori.append(ERRORE_EMAIL).append('\n');
+        } else if (!isEmailIstituzionale(email.trim().toLowerCase())) {
+            errori.append(ERRORE_FORMATO_EMAIL).append('\n');
+        }
+        if (isVuoto(nome)) {
+            errori.append(ERRORE_NOME).append('\n');
+        }
+        if (isVuoto(cognome)) {
+            errori.append(ERRORE_COGNOME).append('\n');
+        }
+        if (errori.length() > 0) {
+            throw new DatiNonValidiException(errori.toString().trim());
+        }
+        this.email = email.trim().toLowerCase();
+        this.nome = nome.trim();
+        this.cognome = cognome.trim();
     }
 
     /** @brief Restituisce l'e-mail del docente, in minuscolo. */
@@ -52,7 +75,10 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     @Override
     public boolean equals(Object other) {
-        throw new UnsupportedOperationException();
+        if (this == other) return true;
+        if (other == null || getClass() != other.getClass()) return false;
+        Docente docente = (Docente) other;
+        return email.equals(docente.email);
     }
 
     /**
@@ -60,7 +86,7 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return email.hashCode();
     }
 
     /**
@@ -68,7 +94,14 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     @Override
     public int compareTo(Docente other) {
-        throw new UnsupportedOperationException();
+        int confronto = cognome.compareToIgnoreCase(other.cognome);
+        if (confronto == 0) {
+            confronto = nome.compareToIgnoreCase(other.nome);
+        }
+        if (confronto == 0) {
+            confronto = email.compareTo(other.email);
+        }
+        return confronto;
     }
 
     /**
@@ -76,6 +109,19 @@ public class Docente implements Comparable<Docente>, Serializable {
      */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException();
+        return cognome + " " + nome + " (" + email + ")";
+    }
+
+    // la parte locale deve esserci e non avere spazi né altre @ (ED2.3)
+    private static boolean isEmailIstituzionale(String email) {
+        if (!email.endsWith(DOMINIO_EMAIL)) {
+            return false;
+        }
+        String parteLocale = email.substring(0, email.length() - DOMINIO_EMAIL.length());
+        return !parteLocale.isEmpty() && !parteLocale.matches(".*[\\s@].*");
+    }
+
+    private static boolean isVuoto(String testo) {
+        return testo == null || testo.trim().isEmpty();
     }
 }
