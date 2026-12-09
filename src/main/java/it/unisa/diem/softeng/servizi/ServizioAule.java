@@ -4,6 +4,7 @@ import it.unisa.diem.softeng.eccezioni.ArchivioException;
 import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
 import it.unisa.diem.softeng.model.Archivio;
 import it.unisa.diem.softeng.model.Aula;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -15,6 +16,10 @@ import java.util.List;
  * si chiedono a ServizioPrenotazioni.
  */
 public class ServizioAule {
+
+    private static final String ERRORE_TESTO = "Inserire il testo da cercare nel nome.";
+    private static final String ERRORE_CODICE = "Inserire il codice da cercare.";
+    private static final String ERRORE_CAPIENZA = "La capienza minima deve essere un numero intero maggiore di zero.";
 
     private final Archivio archivio;
 
@@ -33,7 +38,7 @@ public class ServizioAule {
      * @brief Restituisce tutte le aule ordinate per codice (FI1.5).
      */
     public List<Aula> getAule() {
-        throw new UnsupportedOperationException();
+        return archivio.getAule();
     }
 
     /**
@@ -46,7 +51,17 @@ public class ServizioAule {
      * @throws DatiNonValidiException se testo è null o vuoto.
      */
     public List<Aula> cercaPerNome(String testo) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (testo == null || testo.trim().isEmpty()) {
+            throw new DatiNonValidiException(ERRORE_TESTO);
+        }
+        String cercato = testo.trim().toLowerCase();
+        List<Aula> trovate = new ArrayList<>();
+        for (Aula aula : archivio.getAule()) {
+            if (aula.getNome().toLowerCase().contains(cercato)) {
+                trovate.add(aula);
+            }
+        }
+        return trovate;
     }
 
     /**
@@ -59,7 +74,15 @@ public class ServizioAule {
      * @throws DatiNonValidiException se codice è null o vuoto.
      */
     public List<Aula> cercaPerCodice(String codice) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new DatiNonValidiException(ERRORE_CODICE);
+        }
+        List<Aula> trovate = new ArrayList<>();
+        Aula aula = archivio.getAula(codice);
+        if (aula != null) {
+            trovate.add(aula);
+        }
+        return trovate;
     }
 
     /**
@@ -72,7 +95,16 @@ public class ServizioAule {
      * @throws DatiNonValidiException se capienzaMinima <= 0.
      */
     public List<Aula> cercaPerCapienzaMinima(int capienzaMinima) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (capienzaMinima <= 0) {
+            throw new DatiNonValidiException(ERRORE_CAPIENZA);
+        }
+        List<Aula> trovate = new ArrayList<>();
+        for (Aula aula : archivio.getAule()) {
+            if (aula.getCapienza() >= capienzaMinima) {
+                trovate.add(aula);
+            }
+        }
+        return trovate;
     }
 
     /**
@@ -84,7 +116,7 @@ public class ServizioAule {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void inserisciAula(Aula aula) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.aggiungiAula(aula);
     }
 
     /**
@@ -96,7 +128,7 @@ public class ServizioAule {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void modificaAula(Aula aula) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.modificaAula(aula);
     }
 
     /**
@@ -110,6 +142,6 @@ public class ServizioAule {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void cancellaAula(String codice) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.rimuoviAula(codice);
     }
 }
