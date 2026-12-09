@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 
 /**
  * @brief Assegnazione di un'aula a un docente per un'attività in una data e fascia oraria (ED3.1).
@@ -18,7 +19,8 @@ import java.time.format.DateTimeFormatter;
  * di serie e data di termine (ED3.6, ED3.7); per una prenotazione singola i due
  * campi sono null. La classe è immutabile.
  *
- * @invariant codiceAula (in maiuscolo), emailDocente (in minuscolo), tipo, denominazione, data, oraInizio e oraFine non sono null.
+ * @invariant codiceAula (in maiuscolo), emailDocente (in minuscolo), tipo, denominazione, data,
+ *            oraInizio e oraFine non sono null.
  * @invariant denominazione non è vuota.
  * @invariant oraInizio < oraFine (ED3.4).
  * @invariant idSerie e dataTermine sono entrambi null oppure entrambi non null.
@@ -32,6 +34,17 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     public static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private static final long serialVersionUID = 1L;
+
+    private static final String ERRORE_AULA = "L'aula è obbligatoria.";
+    private static final String ERRORE_DOCENTE = "Il docente è obbligatorio.";
+    private static final String ERRORE_TIPO = "Il tipo di attività è obbligatorio.";
+    private static final String ERRORE_DENOMINAZIONE = "La denominazione è obbligatoria.";
+    private static final String ERRORE_DATA = "La data è obbligatoria.";
+    private static final String ERRORE_ORA_INIZIO = "L'ora di inizio è obbligatoria.";
+    private static final String ERRORE_ORA_FINE = "L'ora di fine è obbligatoria.";
+    private static final String ERRORE_ORARI = "L'ora di fine deve essere successiva all'ora di inizio.";
+    private static final String ERRORE_SERIE = "L'identificativo della serie è obbligatorio.";
+    private static final String ERRORE_DATA_TERMINE = "La data di termine è obbligatoria.";
 
     private final String codiceAula;
     private final String emailDocente;
@@ -61,7 +74,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     public Prenotazione(String codiceAula, String emailDocente, TipoAttivita tipo, String denominazione,
             LocalDate data, LocalTime oraInizio, LocalTime oraFine) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        this(codiceAula, emailDocente, tipo, denominazione, data, oraInizio, oraFine, null, null, false);
     }
 
     /**
@@ -85,7 +98,38 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
     public Prenotazione(String codiceAula, String emailDocente, TipoAttivita tipo, String denominazione,
             LocalDate data, LocalTime oraInizio, LocalTime oraFine, String idSerie, LocalDate dataTermine)
             throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        this(codiceAula, emailDocente, tipo, denominazione, data, oraInizio, oraFine, idSerie, dataTermine, true);
+    }
+
+    // i due costruttori pubblici fanno gli stessi controlli: li scriviamo una volta sola
+    private Prenotazione(String codiceAula, String emailDocente, TipoAttivita tipo, String denominazione,
+            LocalDate data, LocalTime oraInizio, LocalTime oraFine, String idSerie, LocalDate dataTermine,
+            boolean ricorrente) throws DatiNonValidiException {
+        StringBuilder errori = new StringBuilder();
+        aggiungiErroreSe(isVuoto(codiceAula), ERRORE_AULA, errori);
+        aggiungiErroreSe(isVuoto(emailDocente), ERRORE_DOCENTE, errori);
+        aggiungiErroreSe(tipo == null, ERRORE_TIPO, errori);
+        aggiungiErroreSe(isVuoto(denominazione), ERRORE_DENOMINAZIONE, errori);
+        aggiungiErroreSe(data == null, ERRORE_DATA, errori);
+        aggiungiErroreSe(oraInizio == null, ERRORE_ORA_INIZIO, errori);
+        aggiungiErroreSe(oraFine == null, ERRORE_ORA_FINE, errori);
+        aggiungiErroreSe(oraInizio != null && oraFine != null && !oraFine.isAfter(oraInizio), ERRORE_ORARI, errori);
+        if (ricorrente) {
+            aggiungiErroreSe(isVuoto(idSerie), ERRORE_SERIE, errori);
+            aggiungiErroreSe(dataTermine == null, ERRORE_DATA_TERMINE, errori);
+        }
+        if (errori.length() > 0) {
+            throw new DatiNonValidiException(errori.toString().trim());
+        }
+        this.codiceAula = codiceAula.trim().toUpperCase();
+        this.emailDocente = emailDocente.trim().toLowerCase();
+        this.tipo = tipo;
+        this.denominazione = denominazione.trim();
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
+        this.idSerie = idSerie;
+        this.dataTermine = dataTermine;
     }
 
     /** @brief Restituisce il codice dell'aula prenotata. */
@@ -119,21 +163,21 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @brief Dice se la prenotazione è un'occorrenza di una serie ricorrente.
      */
     public boolean isRicorrente() {
-        throw new UnsupportedOperationException();
+        return idSerie != null;
     }
 
     /**
      * @brief Restituisce data e ora di inizio.
      */
     public LocalDateTime getInizio() {
-        throw new UnsupportedOperationException();
+        return LocalDateTime.of(data, oraInizio);
     }
 
     /**
      * @brief Restituisce data e ora di fine.
      */
     public LocalDateTime getFine() {
-        throw new UnsupportedOperationException();
+        return LocalDateTime.of(data, oraFine);
     }
 
     /**
@@ -146,7 +190,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @return true se getFine() non è successiva ad adesso.
      */
     public boolean isConclusa(LocalDateTime adesso) {
-        throw new UnsupportedOperationException();
+        return !getFine().isAfter(adesso);
     }
 
     /**
@@ -163,7 +207,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @pre nessun parametro è null.
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        throw new UnsupportedOperationException();
+        return this.data.equals(data) && oraInizio.isBefore(fine) && inizio.isBefore(oraFine);
     }
 
     /**
@@ -174,7 +218,9 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @return true se le due si sovrappongono e hanno la stessa aula o lo stesso docente.
      */
     public boolean isInConflittoCon(Prenotazione altra) {
-        throw new UnsupportedOperationException();
+        boolean stessaAula = codiceAula.equals(altra.codiceAula);
+        boolean stessoDocente = emailDocente.equals(altra.emailDocente);
+        return (stessaAula || stessoDocente) && siSovrappone(altra.data, altra.oraInizio, altra.oraFine);
     }
 
     /**
@@ -184,7 +230,11 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     @Override
     public boolean equals(Object other) {
-        throw new UnsupportedOperationException();
+        if (this == other) return true;
+        if (other == null || getClass() != other.getClass()) return false;
+        Prenotazione prenotazione = (Prenotazione) other;
+        return codiceAula.equals(prenotazione.codiceAula) && data.equals(prenotazione.data)
+                && oraInizio.equals(prenotazione.oraInizio);
     }
 
     /**
@@ -192,7 +242,7 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return Objects.hash(codiceAula, data, oraInizio);
     }
 
     /**
@@ -200,7 +250,11 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     @Override
     public int compareTo(Prenotazione other) {
-        throw new UnsupportedOperationException();
+        int confronto = getInizio().compareTo(other.getInizio());
+        if (confronto == 0) {
+            confronto = codiceAula.compareTo(other.codiceAula);
+        }
+        return confronto;
     }
 
     /**
@@ -208,6 +262,17 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      */
     @Override
     public String toString() {
-        throw new UnsupportedOperationException();
+        return data.format(FORMATO_DATA) + " " + oraInizio.format(FORMATO_ORA) + "-" + oraFine.format(FORMATO_ORA)
+                + ", aula " + codiceAula + ", " + emailDocente + ", " + tipo + ": " + denominazione;
+    }
+
+    private static void aggiungiErroreSe(boolean condizione, String errore, StringBuilder errori) {
+        if (condizione) {
+            errori.append(errore).append('\n');
+        }
+    }
+
+    private static boolean isVuoto(String testo) {
+        return testo == null || testo.trim().isEmpty();
     }
 }
