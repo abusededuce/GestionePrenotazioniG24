@@ -4,6 +4,11 @@ import it.unisa.diem.softeng.eccezioni.ArchivioException;
 import it.unisa.diem.softeng.model.Archivio;
 import it.unisa.diem.softeng.model.Persistenza;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 
 /**
  * @brief Salva e carica l'archivio su un file locale con la serializzazione Java (ED4.1).
@@ -13,6 +18,10 @@ import java.io.File;
  * (KISS). Il file non è pensato per essere letto o modificato a mano.
  */
 public class ArchivioFile implements Persistenza {
+
+    private static final String ERRORE_LETTURA = "Impossibile leggere l'archivio dal file %s: %s";
+    private static final String ERRORE_CONTENUTO = "Il file %s non contiene un archivio valido.";
+    private static final String ERRORE_SCRITTURA = "Salvataggio non riuscito sul file %s: %s";
 
     private final File file;
 
@@ -40,7 +49,16 @@ public class ArchivioFile implements Persistenza {
      */
     @Override
     public Archivio carica() throws ArchivioException {
-        throw new UnsupportedOperationException();
+        if (!file.exists()) {
+            return new Archivio();
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            return (Archivio) in.readObject();
+        } catch (ClassCastException | ClassNotFoundException ex) {
+            throw new ArchivioException(String.format(ERRORE_CONTENUTO, file.getPath()));
+        } catch (IOException ex) {
+            throw new ArchivioException(String.format(ERRORE_LETTURA, file.getPath(), ex.getMessage()));
+        }
     }
 
     /**
@@ -52,6 +70,10 @@ public class ArchivioFile implements Persistenza {
      */
     @Override
     public void salva(Archivio archivio) throws ArchivioException {
-        throw new UnsupportedOperationException();
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+            out.writeObject(archivio);
+        } catch (IOException ex) {
+            throw new ArchivioException(String.format(ERRORE_SCRITTURA, file.getPath(), ex.getMessage()));
+        }
     }
 }
