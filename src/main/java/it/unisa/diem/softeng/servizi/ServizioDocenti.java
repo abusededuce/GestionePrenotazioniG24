@@ -4,6 +4,7 @@ import it.unisa.diem.softeng.eccezioni.ArchivioException;
 import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
 import it.unisa.diem.softeng.model.Archivio;
 import it.unisa.diem.softeng.model.Docente;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -13,6 +14,9 @@ import java.util.List;
  * modifiche delegate all'Archivio, che controlla i vincoli e salva.
  */
 public class ServizioDocenti {
+
+    private static final String ERRORE_TESTO = "Inserire il testo da cercare nel cognome.";
+    private static final String ERRORE_EMAIL = "Inserire l'e-mail da cercare.";
 
     private final Archivio archivio;
 
@@ -31,7 +35,7 @@ public class ServizioDocenti {
      * @brief Restituisce tutti i docenti ordinati per cognome, nome ed e-mail (FI2.5).
      */
     public List<Docente> getDocenti() {
-        throw new UnsupportedOperationException();
+        return archivio.getDocenti();
     }
 
     /**
@@ -44,7 +48,17 @@ public class ServizioDocenti {
      * @throws DatiNonValidiException se testo è null o vuoto.
      */
     public List<Docente> cercaPerCognome(String testo) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (testo == null || testo.trim().isEmpty()) {
+            throw new DatiNonValidiException(ERRORE_TESTO);
+        }
+        String cercato = testo.trim().toLowerCase();
+        List<Docente> trovati = new ArrayList<>();
+        for (Docente docente : archivio.getDocenti()) {
+            if (docente.getCognome().toLowerCase().contains(cercato)) {
+                trovati.add(docente);
+            }
+        }
+        return trovati;
     }
 
     /**
@@ -57,7 +71,15 @@ public class ServizioDocenti {
      * @throws DatiNonValidiException se email è null o vuota.
      */
     public List<Docente> cercaPerEmail(String email) throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (email == null || email.trim().isEmpty()) {
+            throw new DatiNonValidiException(ERRORE_EMAIL);
+        }
+        List<Docente> trovati = new ArrayList<>();
+        Docente docente = archivio.getDocente(email);
+        if (docente != null) {
+            trovati.add(docente);
+        }
+        return trovati;
     }
 
     /**
@@ -69,7 +91,7 @@ public class ServizioDocenti {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void inserisciDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.aggiungiDocente(docente);
     }
 
     /**
@@ -81,7 +103,7 @@ public class ServizioDocenti {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void modificaDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.modificaDocente(docente);
     }
 
     /**
@@ -95,6 +117,6 @@ public class ServizioDocenti {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void cancellaDocente(String email) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        archivio.rimuoviDocente(email);
     }
 }
