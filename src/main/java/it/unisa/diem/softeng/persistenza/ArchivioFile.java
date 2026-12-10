@@ -52,7 +52,11 @@ public class ArchivioFile implements Persistenza {
         if (!file.exists()) {
             return new Archivio();
         }
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+        // Due risorse separate: se il file non contiene un archivio, il costruttore di
+        // ObjectInputStream fallisce e il FileInputStream va chiuso comunque (su Windows
+        // un file rimasto aperto non si può cancellare).
+        try (FileInputStream fileIn = new FileInputStream(file);
+             ObjectInputStream in = new ObjectInputStream(fileIn)) {
             return (Archivio) in.readObject();
         } catch (ClassCastException | ClassNotFoundException ex) {
             throw new ArchivioException(String.format(ERRORE_CONTENUTO, file.getPath()));
@@ -70,7 +74,8 @@ public class ArchivioFile implements Persistenza {
      */
     @Override
     public void salva(Archivio archivio) throws ArchivioException {
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
+        try (FileOutputStream fileOut = new FileOutputStream(file);
+             ObjectOutputStream out = new ObjectOutputStream(fileOut)) {
             out.writeObject(archivio);
         } catch (IOException ex) {
             throw new ArchivioException(String.format(ERRORE_SCRITTURA, file.getPath(), ex.getMessage()));
