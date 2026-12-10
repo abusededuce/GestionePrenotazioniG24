@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// test di integrazione: servizio + Archivio vero (senza persistenza) + classi del dominio
 public class ServizioDocentiTest {
 
     private Archivio archivio;
