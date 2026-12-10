@@ -155,11 +155,7 @@ public class Archivio implements Serializable {
         if (aule.containsKey(aula.getCodice())) {
             throw new DatiNonValidiException(String.format(ERRORE_AULA_DUPLICATA, aula.getCodice()));
         }
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        aule.put(aula.getCodice(), aula);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> aule.put(aula.getCodice(), aula));
     }
 
     /**
@@ -175,11 +171,7 @@ public class Archivio implements Serializable {
      */
     public void modificaAula(Aula aula) throws DatiNonValidiException, ArchivioException {
         controllaAula(aula.getCodice());
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        aule.put(aula.getCodice(), aula);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> aule.put(aula.getCodice(), aula));
     }
 
     /**
@@ -197,12 +189,10 @@ public class Archivio implements Serializable {
      */
     public void rimuoviAula(String codice) throws DatiNonValidiException, ArchivioException {
         Aula aula = controllaAula(codice);
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        aule.remove(aula.getCodice());
-        prenotazioni.removeIf(prenotazione -> prenotazione.getCodiceAula().equals(aula.getCodice()));
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> {
+            aule.remove(aula.getCodice());
+            prenotazioni.removeIf(prenotazione -> prenotazione.getCodiceAula().equals(aula.getCodice()));
+        });
     }
 
     /**
@@ -220,11 +210,7 @@ public class Archivio implements Serializable {
         if (docenti.containsKey(docente.getEmail())) {
             throw new DatiNonValidiException(String.format(ERRORE_DOCENTE_DUPLICATO, docente.getEmail()));
         }
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        docenti.put(docente.getEmail(), docente);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> docenti.put(docente.getEmail(), docente));
     }
 
     /**
@@ -240,11 +226,7 @@ public class Archivio implements Serializable {
      */
     public void modificaDocente(Docente docente) throws DatiNonValidiException, ArchivioException {
         controllaDocente(docente.getEmail());
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        docenti.put(docente.getEmail(), docente);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> docenti.put(docente.getEmail(), docente));
     }
 
     /**
@@ -259,12 +241,10 @@ public class Archivio implements Serializable {
      */
     public void rimuoviDocente(String email) throws DatiNonValidiException, ArchivioException {
         Docente docente = controllaDocente(email);
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        docenti.remove(docente.getEmail());
-        prenotazioni.removeIf(prenotazione -> prenotazione.getEmailDocente().equals(docente.getEmail()));
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> {
+            docenti.remove(docente.getEmail());
+            prenotazioni.removeIf(prenotazione -> prenotazione.getEmailDocente().equals(docente.getEmail()));
+        });
     }
 
     /**
@@ -301,11 +281,7 @@ public class Archivio implements Serializable {
         if (!conflitti.isEmpty()) {
             throw new SovrapposizioneException(ERRORE_SOVRAPPOSIZIONE, conflitti);
         }
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        prenotazioni.addAll(nuove);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> prenotazioni.addAll(nuove));
     }
 
     /**
@@ -326,11 +302,7 @@ public class Archivio implements Serializable {
                 throw new DatiNonValidiException(String.format(ERRORE_PRENOTAZIONE_ASSENTE, prenotazione));
             }
         }
-        Map<String, Aula> copiaAule = new HashMap<>(aule);
-        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
-        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
-        prenotazioni.removeAll(daRimuovere);
-        salva(copiaAule, copiaDocenti, copiaPrenotazioni);
+        modificaESalva(() -> prenotazioni.removeAll(daRimuovere));
     }
 
     private Aula controllaAula(String codice) throws DatiNonValidiException {
@@ -349,9 +321,17 @@ public class Archivio implements Serializable {
         return docente;
     }
 
-    // se il salvataggio fallisce rimette le copie fatte prima della modifica (ED4.3, ED4.4)
-    private void salva(Map<String, Aula> copiaAule, Map<String, Docente> copiaDocenti,
-            List<Prenotazione> copiaPrenotazioni) throws ArchivioException {
+    /*
+     * Passi comuni a tutte le modifiche (ED4.3, ED4.4): i vincoli sono già stati
+     * controllati, quindi copia le collezioni, applica la modifica e salva; se il
+     * salvataggio fallisce rimette le copie. Basta copiare le collezioni perché
+     * gli oggetti che contengono sono immutabili.
+     */
+    private void modificaESalva(Runnable modifica) throws ArchivioException {
+        Map<String, Aula> copiaAule = new HashMap<>(aule);
+        Map<String, Docente> copiaDocenti = new HashMap<>(docenti);
+        List<Prenotazione> copiaPrenotazioni = new ArrayList<>(prenotazioni);
+        modifica.run();
         if (persistenza == null) {
             return;
         }
