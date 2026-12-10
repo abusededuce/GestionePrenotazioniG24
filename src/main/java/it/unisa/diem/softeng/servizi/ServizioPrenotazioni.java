@@ -12,6 +12,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @brief Operazioni sulle prenotazioni: inserimento (area 3), consultazione e cancellazione (area 4).
@@ -29,6 +30,9 @@ public class ServizioPrenotazioni {
     private static final String ERRORE_PASSATO = "Data e ora di inizio non possono essere nel passato.";
     private static final String ERRORE_FASCIA =
             "Indicare data, ora di inizio e ora di fine, con la fine successiva all'inizio.";
+    private static final String ERRORE_DATA_TERMINE = "La data di termine deve essere almeno "
+            + GIORNI_RICORRENZA + " giorni dopo la data della prima occorrenza.";
+    private static final String ERRORE_NESSUNA_OCCORRENZA = "Nessuna occorrenza da registrare.";
 
     private final Archivio archivio;
 
@@ -124,7 +128,19 @@ public class ServizioPrenotazioni {
      */
     public List<Prenotazione> creaOccorrenze(Prenotazione prima, LocalDate dataTermine)
             throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        controllaNonNelPassato(prima);
+        if (dataTermine == null || dataTermine.isBefore(prima.getData().plusDays(GIORNI_RICORRENZA))) {
+            throw new DatiNonValidiException(ERRORE_DATA_TERMINE);
+        }
+        String idSerie = UUID.randomUUID().toString();
+        List<Prenotazione> occorrenze = new ArrayList<>();
+        LocalDate data = prima.getData();
+        while (!data.isAfter(dataTermine)) {
+            occorrenze.add(new Prenotazione(prima.getCodiceAula(), prima.getEmailDocente(), prima.getTipo(),
+                    prima.getDenominazione(), data, prima.getOraInizio(), prima.getOraFine(), idSerie, dataTermine));
+            data = data.plusDays(GIORNI_RICORRENZA);
+        }
+        return occorrenze;
     }
 
     /**
@@ -155,7 +171,13 @@ public class ServizioPrenotazioni {
      */
     public void inserisciOccorrenze(List<Prenotazione> occorrenze)
             throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
-        throw new UnsupportedOperationException();
+        if (occorrenze == null || occorrenze.isEmpty()) {
+            throw new DatiNonValidiException(ERRORE_NESSUNA_OCCORRENZA);
+        }
+        for (Prenotazione occorrenza : occorrenze) {
+            controllaNonNelPassato(occorrenza);
+        }
+        archivio.aggiungiPrenotazioni(occorrenze);
     }
 
     /**
