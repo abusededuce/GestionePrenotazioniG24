@@ -7,7 +7,10 @@ import it.unisa.diem.softeng.model.Archivio;
 import it.unisa.diem.softeng.model.Aula;
 import it.unisa.diem.softeng.model.Prenotazione;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -22,6 +25,10 @@ public class ServizioPrenotazioni {
 
     /** Giorni tra due occorrenze di una serie settimanale (ED3.6). */
     public static final int GIORNI_RICORRENZA = 7;
+
+    private static final String ERRORE_PASSATO = "Data e ora di inizio non possono essere nel passato.";
+    private static final String ERRORE_FASCIA =
+            "Indicare data, ora di inizio e ora di fine, con la fine successiva all'inizio.";
 
     private final Archivio archivio;
 
@@ -74,7 +81,16 @@ public class ServizioPrenotazioni {
      */
     public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine)
             throws DatiNonValidiException {
-        throw new UnsupportedOperationException();
+        if (data == null || oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio)) {
+            throw new DatiNonValidiException(ERRORE_FASCIA);
+        }
+        List<Aula> disponibili = new ArrayList<>();
+        for (Aula aula : archivio.getAule()) {
+            if (isLibera(aula, data, oraInizio, oraFine)) {
+                disponibili.add(aula);
+            }
+        }
+        return disponibili;
     }
 
     /**
@@ -88,7 +104,8 @@ public class ServizioPrenotazioni {
      */
     public void inserisciPrenotazione(Prenotazione prenotazione)
             throws DatiNonValidiException, SovrapposizioneException, ArchivioException {
-        throw new UnsupportedOperationException();
+        controllaNonNelPassato(prenotazione);
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione));
     }
 
     /**
@@ -121,7 +138,7 @@ public class ServizioPrenotazioni {
      * @return prenotazioni in conflitto; lista vuota se non ce ne sono.
      */
     public List<Prenotazione> trovaConflitti(Prenotazione prenotazione) {
-        throw new UnsupportedOperationException();
+        return archivio.trovaConflitti(prenotazione);
     }
 
     /**
@@ -167,5 +184,21 @@ public class ServizioPrenotazioni {
      */
     public int cancellaOccorrenzeSuccessive(Prenotazione occorrenza) throws DatiNonValidiException, ArchivioException {
         throw new UnsupportedOperationException();
+    }
+
+    private boolean isLibera(Aula aula, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        for (Prenotazione prenotazione : archivio.getPrenotazioni()) {
+            if (prenotazione.getCodiceAula().equals(aula.getCodice())
+                    && prenotazione.siSovrappone(data, oraInizio, oraFine)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void controllaNonNelPassato(Prenotazione prenotazione) throws DatiNonValidiException {
+        if (prenotazione.getInizio().isBefore(LocalDateTime.now())) {
+            throw new DatiNonValidiException(ERRORE_PASSATO);
+        }
     }
 }
