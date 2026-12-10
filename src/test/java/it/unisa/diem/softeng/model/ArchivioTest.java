@@ -1,5 +1,6 @@
 package it.unisa.diem.softeng.model;
 
+import it.unisa.diem.softeng.eccezioni.ArchivioException;
 import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
 import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
 import java.time.LocalDate;
@@ -21,6 +22,32 @@ public class ArchivioTest {
     private Aula p4;
     private Docente rossi;
     private Docente bianchi;
+
+    private static class PersistenzaGuasta implements Persistenza {
+        @Override
+        public Archivio carica() throws ArchivioException {
+            throw new ArchivioException("lettura non riuscita");
+        }
+
+        @Override
+        public void salva(Archivio archivio) throws ArchivioException {
+            throw new ArchivioException("scrittura non riuscita");
+        }
+    }
+
+    private static class PersistenzaContatore implements Persistenza {
+        private int salvataggi;
+
+        @Override
+        public Archivio carica() {
+            return new Archivio();
+        }
+
+        @Override
+        public void salva(Archivio archivio) {
+            salvataggi++;
+        }
+    }
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -210,10 +237,48 @@ public class ArchivioTest {
         archivio.rimuoviPrenotazioni(Collections.singletonList(prima));
         assertEquals(Collections.singletonList(seconda), archivio.getPrenotazioni());
 
-        // se una della lista non è registrata non se ne rimuove nessuna
         List<Prenotazione> daRimuovere = Arrays.asList(seconda, crea(p4, rossi, DATA, 14, 16));
         assertThrows(DatiNonValidiException.class, () -> archivio.rimuoviPrenotazioni(daRimuovere));
         assertEquals(1, archivio.getPrenotazioni().size());
+    }
+
+    @Test
+    public void testSalvaDopoOgniModifica() throws Exception {
+        PersistenzaContatore contatore = new PersistenzaContatore();
+        archivio.setPersistenza(contatore);
+        // vincolo non rispettato: nessun salvataggio
+        assertThrows(DatiNonValidiException.class, () -> archivio.aggiungiAula(p3));
+        assertEquals(0, contatore.salvataggi);
+        archivio.aggiungiAula(new Aula("A1", "Aula", "E", 0, 10));
+        archivio.modificaDocente(new Docente("m.rossi@unisa.it", "Marco", "Rossi"));
+        // una serie di due occorrenze si salva una volta sola
+        aggiungi(crea(p3, rossi, DATA, 9, 11), crea(p3, rossi, DATA.plusDays(7), 9, 11));
+        archivio.rimuoviAula("P3");
+        assertEquals(4, contatore.salvataggi);
+    }
+
+    @Test
+    public void testRipristinoDopoSalvataggioFallito() throws Exception {
+        Prenotazione esistente = crea(p3, rossi, DATA, 9, 11);
+        aggiungi(esistente);
+        List<Aula> auleIniziali = archivio.getAule();
+        List<Docente> docentiIniziali = archivio.getDocenti();
+        List<Prenotazione> prenotazioniIniziali = archivio.getPrenotazioni();
+        archivio.setPersistenza(new PersistenzaGuasta());
+
+        assertThrows(ArchivioException.class, () -> archivio.aggiungiAula(new Aula("A1", "Aula", "E", 0, 10)));
+        assertThrows(ArchivioException.class, () -> archivio.modificaAula(new Aula("P3", "Nuova", "F", 0, 10)));
+        assertThrows(ArchivioException.class, () -> archivio.rimuoviAula("P3"));
+        assertThrows(ArchivioException.class, () -> archivio.rimuoviDocente("m.rossi@unisa.it"));
+        assertThrows(ArchivioException.class, () -> aggiungi(crea(p4, bianchi, DATA, 9, 11)));
+        assertThrows(ArchivioException.class,
+                () -> archivio.rimuoviPrenotazioni(Collections.singletonList(esistente)));
+
+        // ED4.4: dopo ogni tentativo l'archivio è come prima
+        assertEquals(auleIniziali, archivio.getAule());
+        assertEquals("Aula P3", archivio.getAula("P3").getNome());
+        assertEquals(docentiIniziali, archivio.getDocenti());
+        assertEquals(prenotazioniIniziali, archivio.getPrenotazioni());
     }
 
 }
