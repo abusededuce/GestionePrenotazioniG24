@@ -5,7 +5,15 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import java.util.function.Function;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 /**
  * @brief Sezione Docenti della finestra principale (IU2.1, IU2.2).
@@ -17,6 +25,9 @@ public class VistaDocenti extends BorderPane {
 
     public static final String CRITERIO_COGNOME = "Cognome";
     public static final String CRITERIO_EMAIL = "E-mail";
+
+    private static final double SPAZIO = 10;
+    private static final String NESSUN_DOCENTE = "Nessun docente da mostrare";
 
     private final TableView<Docente> tabella = new TableView<>();
     private final ComboBox<String> sceltaCriterio = new ComboBox<>();
@@ -37,7 +48,36 @@ public class VistaDocenti extends BorderPane {
      * @brief Crea la sezione con tabella (cognome, nome, e-mail), ricerca, comandi e modulo.
      */
     public VistaDocenti() {
-        throw new UnsupportedOperationException();
+        aggiungiColonna("Cognome", Docente::getCognome);
+        aggiungiColonna("Nome", Docente::getNome);
+        aggiungiColonna("E-mail", Docente::getEmail);
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label(NESSUN_DOCENTE));
+
+        sceltaCriterio.getItems().addAll(CRITERIO_COGNOME, CRITERIO_EMAIL);
+        sceltaCriterio.setValue(CRITERIO_COGNOME);
+        HBox ricerca = new HBox(SPAZIO, new Label("Cerca per"), sceltaCriterio, campoRicerca, pulsanteCerca,
+                pulsanteListaCompleta);
+        HBox comandi = new HBox(SPAZIO, pulsanteNuovo, pulsanteModifica, pulsanteCancella);
+
+        GridPane campi = new GridPane();
+        campi.setHgap(SPAZIO);
+        campi.setVgap(SPAZIO);
+        campi.addRow(0, new Label("E-mail"), campoEmail);
+        campi.addRow(1, new Label("Nome"), campoNome);
+        campi.addRow(2, new Label("Cognome"), campoCognome);
+        campoEmail.setPromptText("nome" + Docente.DOMINIO_EMAIL);
+        VBox modulo = new VBox(SPAZIO, campi,
+                new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
+        modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
+
+        setTop(ricerca);
+        setCenter(tabella);
+        setBottom(comandi);
+        setRight(modulo);
+        setPadding(new Insets(SPAZIO));
+        BorderPane.setMargin(tabella, new Insets(SPAZIO, 0, SPAZIO, 0));
+        compilaModulo(null);
     }
 
     /**
@@ -48,7 +88,12 @@ public class VistaDocenti extends BorderPane {
      * @param[in] docente docente da modificare, oppure null per un nuovo docente.
      */
     public void compilaModulo(Docente docente) {
-        throw new UnsupportedOperationException();
+        boolean nuovo = docente == null;
+        campoEmail.setText(nuovo ? "" : docente.getEmail());
+        campoNome.setText(nuovo ? "" : docente.getNome());
+        campoCognome.setText(nuovo ? "" : docente.getCognome());
+        // l'e-mail è la chiave: in modifica si vede ma non si cambia (ED2.2)
+        campoEmail.setDisable(!nuovo);
     }
 
     /** @brief Restituisce la tabella dei docenti. */
@@ -89,4 +134,10 @@ public class VistaDocenti extends BorderPane {
 
     /** @brief Restituisce il comando Annulla del modulo. */
     public Button getPulsanteAnnulla() { return pulsanteAnnulla; }
+
+    private void aggiungiColonna(String titolo, Function<Docente, Object> valore) {
+        TableColumn<Docente, Object> colonna = new TableColumn<>(titolo);
+        colonna.setCellValueFactory(cella -> new ReadOnlyObjectWrapper<>(valore.apply(cella.getValue())));
+        tabella.getColumns().add(colonna);
+    }
 }
