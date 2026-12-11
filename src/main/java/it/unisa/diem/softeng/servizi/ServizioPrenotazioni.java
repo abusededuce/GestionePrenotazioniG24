@@ -33,6 +33,9 @@ public class ServizioPrenotazioni {
     private static final String ERRORE_DATA_TERMINE = "La data di termine deve essere almeno "
             + GIORNI_RICORRENZA + " giorni dopo la data della prima occorrenza.";
     private static final String ERRORE_NESSUNA_OCCORRENZA = "Nessuna occorrenza da registrare.";
+    private static final String ERRORE_CONCLUSA = "Non si può cancellare una prenotazione conclusa.";
+    private static final String ERRORE_NON_RICORRENTE = "La prenotazione non fa parte di una serie.";
+    private static final String ERRORE_NON_REGISTRATA = "La prenotazione non è registrata.";
 
     private final Archivio archivio;
 
@@ -56,7 +59,13 @@ public class ServizioPrenotazioni {
      * @return prenotazioni che rispettano entrambi i filtri, comprese le concluse.
      */
     public List<Prenotazione> getPrenotazioni(String codiceAula, String emailDocente) {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> filtrate = new ArrayList<>();
+        for (Prenotazione prenotazione : archivio.getPrenotazioni()) {
+            if (rispettaFiltri(prenotazione, codiceAula, emailDocente)) {
+                filtrate.add(prenotazione);
+            }
+        }
+        return filtrate;
     }
 
     /**
@@ -69,7 +78,14 @@ public class ServizioPrenotazioni {
      * @param[in] emailDocente e-mail del docente, oppure null.
      */
     public List<Prenotazione> getNonConcluse(String codiceAula, String emailDocente) {
-        throw new UnsupportedOperationException();
+        LocalDateTime adesso = LocalDateTime.now();
+        List<Prenotazione> nonConcluse = new ArrayList<>();
+        for (Prenotazione prenotazione : getPrenotazioni(codiceAula, emailDocente)) {
+            if (!prenotazione.isConclusa(adesso)) {
+                nonConcluse.add(prenotazione);
+            }
+        }
+        return nonConcluse;
     }
 
     /**
@@ -189,7 +205,8 @@ public class ServizioPrenotazioni {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public void cancellaPrenotazione(Prenotazione prenotazione) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        controllaNonConclusa(prenotazione);
+        archivio.rimuoviPrenotazioni(Collections.singletonList(prenotazione));
     }
 
     /**
@@ -205,7 +222,30 @@ public class ServizioPrenotazioni {
      * @throws ArchivioException se il salvataggio non riesce.
      */
     public int cancellaOccorrenzeSuccessive(Prenotazione occorrenza) throws DatiNonValidiException, ArchivioException {
-        throw new UnsupportedOperationException();
+        if (!occorrenza.isRicorrente()) {
+            throw new DatiNonValidiException(ERRORE_NON_RICORRENTE);
+        }
+        controllaNonConclusa(occorrenza);
+        List<Prenotazione> registrate = archivio.getPrenotazioni();
+        if (!registrate.contains(occorrenza)) {
+            throw new DatiNonValidiException(ERRORE_NON_REGISTRATA);
+        }
+        List<Prenotazione> successive = new ArrayList<>();
+        for (Prenotazione prenotazione : registrate) {
+            if (occorrenza.getIdSerie().equals(prenotazione.getIdSerie())
+                    && !prenotazione.getInizio().isBefore(occorrenza.getInizio())) {
+                successive.add(prenotazione);
+            }
+        }
+        archivio.rimuoviPrenotazioni(successive);
+        return successive.size();
+    }
+
+    private boolean rispettaFiltri(Prenotazione prenotazione, String codiceAula, String emailDocente) {
+        boolean aulaOk = codiceAula == null || prenotazione.getCodiceAula().equalsIgnoreCase(codiceAula.trim());
+        boolean docenteOk = emailDocente == null
+                || prenotazione.getEmailDocente().equalsIgnoreCase(emailDocente.trim());
+        return aulaOk && docenteOk;
     }
 
     private boolean isLibera(Aula aula, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
@@ -221,6 +261,13 @@ public class ServizioPrenotazioni {
     private void controllaNonNelPassato(Prenotazione prenotazione) throws DatiNonValidiException {
         if (prenotazione.getInizio().isBefore(LocalDateTime.now())) {
             throw new DatiNonValidiException(ERRORE_PASSATO);
+        }
+    }
+
+    // C16: si cancellano solo le prenotazioni non concluse, anche se la grafica non le propone
+    private void controllaNonConclusa(Prenotazione prenotazione) throws DatiNonValidiException {
+        if (prenotazione.isConclusa(LocalDateTime.now())) {
+            throw new DatiNonValidiException(ERRORE_CONCLUSA);
         }
     }
 }

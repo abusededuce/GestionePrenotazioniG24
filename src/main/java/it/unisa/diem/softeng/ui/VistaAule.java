@@ -5,7 +5,15 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import java.util.function.Function;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 /**
  * @brief Sezione Aule della finestra principale (IU1.1, IU1.2).
@@ -22,6 +30,9 @@ public class VistaAule extends BorderPane {
     public static final String CRITERIO_CODICE = "Codice";
     /** Criterio di ricerca per capienza minima (FI1.8). */
     public static final String CRITERIO_CAPIENZA = "Capienza minima";
+
+    private static final double SPAZIO = 10;
+    private static final String NESSUNA_AULA = "Nessuna aula da mostrare";
 
     private final TableView<Aula> tabella = new TableView<>();
     private final ComboBox<String> sceltaCriterio = new ComboBox<>();
@@ -44,7 +55,39 @@ public class VistaAule extends BorderPane {
      * @brief Crea la sezione con tabella (codice, nome, edificio, piano, capienza), ricerca, comandi e modulo.
      */
     public VistaAule() {
-        throw new UnsupportedOperationException();
+        aggiungiColonna("Codice", Aula::getCodice);
+        aggiungiColonna("Nome", Aula::getNome);
+        aggiungiColonna("Edificio", Aula::getEdificio);
+        aggiungiColonna("Piano", Aula::getPiano);
+        aggiungiColonna("Capienza", Aula::getCapienza);
+        tabella.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tabella.setPlaceholder(new Label(NESSUNA_AULA));
+
+        sceltaCriterio.getItems().addAll(CRITERIO_NOME, CRITERIO_CODICE, CRITERIO_CAPIENZA);
+        sceltaCriterio.setValue(CRITERIO_NOME);
+        HBox ricerca = new HBox(SPAZIO, new Label("Cerca per"), sceltaCriterio, campoRicerca, pulsanteCerca,
+                pulsanteListaCompleta);
+        HBox comandi = new HBox(SPAZIO, pulsanteNuova, pulsanteModifica, pulsanteCancella);
+
+        GridPane campi = new GridPane();
+        campi.setHgap(SPAZIO);
+        campi.setVgap(SPAZIO);
+        campi.addRow(0, new Label("Codice"), campoCodice);
+        campi.addRow(1, new Label("Nome"), campoNome);
+        campi.addRow(2, new Label("Edificio"), campoEdificio);
+        campi.addRow(3, new Label("Piano"), campoPiano);
+        campi.addRow(4, new Label("Capienza"), campoCapienza);
+        VBox modulo = new VBox(SPAZIO, campi,
+                new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
+        modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
+
+        setTop(ricerca);
+        setCenter(tabella);
+        setBottom(comandi);
+        setRight(modulo);
+        setPadding(new Insets(SPAZIO));
+        BorderPane.setMargin(tabella, new Insets(SPAZIO, 0, SPAZIO, 0));
+        compilaModulo(null);
     }
 
     /**
@@ -55,7 +98,14 @@ public class VistaAule extends BorderPane {
      * @param[in] aula aula da modificare, oppure null per una nuova aula.
      */
     public void compilaModulo(Aula aula) {
-        throw new UnsupportedOperationException();
+        boolean nuova = aula == null;
+        campoCodice.setText(nuova ? "" : aula.getCodice());
+        campoNome.setText(nuova ? "" : aula.getNome());
+        campoEdificio.setText(nuova ? "" : aula.getEdificio());
+        campoPiano.setText(nuova ? "" : String.valueOf(aula.getPiano()));
+        campoCapienza.setText(nuova ? "" : String.valueOf(aula.getCapienza()));
+        // il codice è la chiave: in modifica si vede ma non si cambia (ED1.2)
+        campoCodice.setDisable(!nuova);
     }
 
     /** @brief Restituisce la tabella delle aule. */
@@ -102,4 +152,10 @@ public class VistaAule extends BorderPane {
 
     /** @brief Restituisce il comando Annulla del modulo. */
     public Button getPulsanteAnnulla() { return pulsanteAnnulla; }
+
+    private void aggiungiColonna(String titolo, Function<Aula, Object> valore) {
+        TableColumn<Aula, Object> colonna = new TableColumn<>(titolo);
+        colonna.setCellValueFactory(cella -> new ReadOnlyObjectWrapper<>(valore.apply(cella.getValue())));
+        tabella.getColumns().add(colonna);
+    }
 }
