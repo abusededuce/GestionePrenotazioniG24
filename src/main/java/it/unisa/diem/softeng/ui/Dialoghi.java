@@ -1,7 +1,17 @@
 package it.unisa.diem.softeng.ui;
 
 import it.unisa.diem.softeng.model.Prenotazione;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import javafx.collections.FXCollections;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.VBox;
 
 /**
  * @brief Finestre di dialogo comuni a tutte le sezioni.
@@ -20,6 +30,14 @@ public final class Dialoghi {
     /** Titolo delle finestre di conferma. */
     public static final String TITOLO_CONFERMA = "Conferma";
 
+    private static final String TESTO_CASCATA = "Verranno rimosse anche %d prenotazioni non concluse:";
+    private static final double LARGHEZZA_ELENCO = 520;
+    private static final double ALTEZZA_ELENCO = 220;
+    private static final double SPAZIO = 8;
+    // pulsanti in italiano (IU4.8), indipendenti dalla lingua del sistema
+    private static final ButtonType CONFERMA = new ButtonType("Conferma", ButtonBar.ButtonData.OK_DONE);
+    private static final ButtonType ANNULLA = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+
     private Dialoghi() {
     }
 
@@ -29,7 +47,7 @@ public final class Dialoghi {
      * @param[in] messaggio testo da mostrare.
      */
     public static void informa(String messaggio) {
-        throw new UnsupportedOperationException();
+        mostra(Alert.AlertType.INFORMATION, TITOLO_ESITO, messaggio);
     }
 
     /**
@@ -38,7 +56,7 @@ public final class Dialoghi {
      * @param[in] messaggio testo da mostrare.
      */
     public static void errore(String messaggio) {
-        throw new UnsupportedOperationException();
+        mostra(Alert.AlertType.ERROR, TITOLO_ERRORE, messaggio);
     }
 
     /**
@@ -49,7 +67,10 @@ public final class Dialoghi {
      * @return true se l'Operatore conferma, false se annulla o chiude la finestra.
      */
     public static boolean conferma(String messaggio) {
-        throw new UnsupportedOperationException();
+        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, messaggio, CONFERMA, ANNULLA);
+        finestra.setTitle(TITOLO_CONFERMA);
+        finestra.setHeaderText(null);
+        return finestra.showAndWait().orElse(ANNULLA) == CONFERMA;
     }
 
     /**
@@ -64,7 +85,17 @@ public final class Dialoghi {
      * @return true se l'Operatore conferma.
      */
     public static boolean confermaCascata(String intestazione, List<Prenotazione> prenotazioni) {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> ordinate = new ArrayList<>(prenotazioni);
+        Collections.sort(ordinate);
+        ListView<Prenotazione> elenco = new ListView<>(FXCollections.observableArrayList(ordinate));
+        elenco.setPrefSize(LARGHEZZA_ELENCO, ALTEZZA_ELENCO);
+        Label totale = new Label(String.format(TESTO_CASCATA, ordinate.size()));
+
+        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, null, CONFERMA, ANNULLA);
+        finestra.setTitle(TITOLO_CONFERMA);
+        finestra.setHeaderText(intestazione);
+        finestra.getDialogPane().setContent(new VBox(SPAZIO, totale, elenco));
+        return finestra.showAndWait().orElse(ANNULLA) == CONFERMA;
     }
 
     /**
@@ -77,9 +108,35 @@ public final class Dialoghi {
      * @param[in] dettagli testo più lungo sotto la domanda (es. l'elenco dei conflitti); può essere vuoto.
      * @param[in] opzioni etichette dei comandi, nell'ordine in cui compaiono.
      *
-     * @return indice dell'opzione scelta, oppure -1 se l'Operatore chiude la finestra.
+     * @pre opzioni.length >= 2
+     *
+     * @return indice dell'opzione scelta.
      */
     public static int scegli(String intestazione, String dettagli, String... opzioni) {
-        throw new UnsupportedOperationException();
+        List<ButtonType> pulsanti = new ArrayList<>();
+        for (String opzione : opzioni) {
+            pulsanti.add(new ButtonType(opzione, ButtonBar.ButtonData.OTHER));
+        }
+        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, null);
+        finestra.setTitle(TITOLO_CONFERMA);
+        finestra.setHeaderText(intestazione);
+        finestra.getButtonTypes().setAll(pulsanti);
+        if (dettagli == null || dettagli.isEmpty()) {
+            finestra.setContentText(null);
+        } else {
+            TextArea testo = new TextArea(dettagli);
+            testo.setEditable(false);
+            testo.setWrapText(true);
+            testo.setPrefSize(LARGHEZZA_ELENCO, ALTEZZA_ELENCO);
+            finestra.getDialogPane().setContent(testo);
+        }
+        return pulsanti.indexOf(finestra.showAndWait().orElse(pulsanti.get(pulsanti.size() - 1)));
+    }
+
+    private static void mostra(Alert.AlertType tipo, String titolo, String messaggio) {
+        Alert finestra = new Alert(tipo, messaggio, ButtonType.OK);
+        finestra.setTitle(titolo);
+        finestra.setHeaderText(null);
+        finestra.showAndWait();
     }
 }
