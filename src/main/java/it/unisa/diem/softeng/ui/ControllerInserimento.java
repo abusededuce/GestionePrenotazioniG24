@@ -1,8 +1,18 @@
 package it.unisa.diem.softeng.ui;
 
+import it.unisa.diem.softeng.eccezioni.DatiNonValidiException;
+import it.unisa.diem.softeng.eccezioni.GestionePrenotazioniException;
+import it.unisa.diem.softeng.eccezioni.SovrapposizioneException;
+import it.unisa.diem.softeng.model.Aula;
+import it.unisa.diem.softeng.model.Docente;
+import it.unisa.diem.softeng.model.Prenotazione;
 import it.unisa.diem.softeng.servizi.ServizioAule;
 import it.unisa.diem.softeng.servizi.ServizioDocenti;
 import it.unisa.diem.softeng.servizi.ServizioPrenotazioni;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 
 /**
  * @brief Gestisce l'inserimento delle prenotazioni e la ricerca delle aule disponibili (UC3.1–UC3.5).
@@ -18,11 +28,18 @@ public class ControllerInserimento {
 
     private static final String MOTIVO_AULA = "aula occupata";
     private static final String MOTIVO_DOCENTE = "docente impegnato";
+    // in lettura si accetta anche l'ora con una cifra (9:00), in uscita si usa sempre hh:mm
+    private static final DateTimeFormatter FORMATO_ORA_INSERITA = DateTimeFormatter.ofPattern("H:mm");
+    private static final String ERRORE_ORA_INIZIO = "L'ora di inizio deve essere nel formato hh:mm.";
+    private static final String ERRORE_ORA_FINE = "L'ora di fine deve essere nel formato hh:mm.";
+    private static final String PRENOTAZIONE_INSERITA = "Prenotazione inserita.";
+    private static final String CONFLITTO = "%s: %s con %s";
 
     private final ServizioPrenotazioni servizioPrenotazioni;
     private final ServizioAule servizioAule;
     private final ServizioDocenti servizioDocenti;
     private final ControllerPrenotazioni controllerPrenotazioni;
+    private final VistaPrenotazioni vista;
 
     /**
      * @brief Crea il controller e collega i comandi di inserimento della sezione Prenotazioni.
@@ -36,26 +53,116 @@ public class ControllerInserimento {
      */
     public ControllerInserimento(ServizioPrenotazioni servizioPrenotazioni, ServizioAule servizioAule,
             ServizioDocenti servizioDocenti, ControllerPrenotazioni controllerPrenotazioni) {
-        throw new UnsupportedOperationException();
+        this.servizioPrenotazioni = servizioPrenotazioni;
+        this.servizioAule = servizioAule;
+        this.servizioDocenti = servizioDocenti;
+        this.controllerPrenotazioni = controllerPrenotazioni;
+        this.vista = controllerPrenotazioni.getVista();
+        initAzioni();
     }
 
     private void initAzioni() {
-        throw new UnsupportedOperationException();
+        vista.getPulsanteNuova().setOnAction(evento -> apriModulo());
+        vista.getPulsanteCercaDisponibili().setOnAction(evento -> cercaDisponibili());
     }
 
     private void cercaDisponibili() {
-        throw new UnsupportedOperationException();
+        StringBuilder errori = new StringBuilder();
+        LocalTime oraInizio = leggiOra(vista.getCampoOraInizio().getText(), ERRORE_ORA_INIZIO, errori);
+        LocalTime oraFine = leggiOra(vista.getCampoOraFine().getText(), ERRORE_ORA_FINE, errori);
+        if (errori.length() > 0) {
+            Dialoghi.errore(errori.toString().trim());
+            return;
+        }
+        try {
+            List<Aula> disponibili = servizioPrenotazioni.cercaAuleDisponibili(vista.getCampoData().getValue(),
+                    oraInizio, oraFine);
+            vista.getTabellaDisponibili().getItems().setAll(disponibili);
+        } catch (DatiNonValidiException ex) {
+            Dialoghi.errore(ex.getMessage());
+        }
     }
 
     private void apriModulo() {
-        throw new UnsupportedOperationException();
+        creaModulo().show();
     }
 
     private void salva(ModuloPrenotazione modulo) {
-        throw new UnsupportedOperationException();
+        Prenotazione prima;
+        try {
+            prima = leggiModulo(modulo);
+        } catch (DatiNonValidiException ex) {
+            Dialoghi.errore(ex.getMessage());
+            return;
+        }
+        try {
+            servizioPrenotazioni.inserisciPrenotazione(prima);
+            Dialoghi.informa(PRENOTAZIONE_INSERITA);
+            chiudi(modulo);
+        } catch (SovrapposizioneException ex) {
+            // UC3.2, 6a: si mostrano le prenotazioni in conflitto con il motivo, il modulo resta aperto
+            Dialoghi.errore(ex.getMessage() + "\n" + descriviConflitti(prima, ex.getConflitti()));
+        } catch (GestionePrenotazioniException ex) {
+            Dialoghi.errore(ex.getMessage());
+        }
     }
 
-    private void salvaSerie(ModuloPrenotazione modulo) {
-        throw new UnsupportedOperationException();
+    private ModuloPrenotazione creaModulo() {
+        ModuloPrenotazione modulo = new ModuloPrenotazione(servizioAule.getAule(), servizioDocenti.getDocenti());
+        modulo.getPulsanteSalva().setOnAction(evento -> salva(modulo));
+        modulo.getPulsanteAnnulla().setOnAction(evento -> modulo.close());
+        return modulo;
+    }
+
+    private void chiudi(ModuloPrenotazione modulo) {
+        modulo.close();
+        controllerPrenotazioni.aggiorna();
+        vista.getTabellaDisponibili().getItems().clear();
+    }
+
+    // gli orari si controllano qui perché il costruttore di Prenotazione riceve già dei LocalTime
+    private Prenotazione leggiModulo(ModuloPrenotazione modulo) throws DatiNonValidiException {
+        StringBuilder errori = new StringBuilder();
+        LocalTime oraInizio = leggiOra(modulo.getCampoOraInizio().getText(), ERRORE_ORA_INIZIO, errori);
+        LocalTime oraFine = leggiOra(modulo.getCampoOraFine().getText(), ERRORE_ORA_FINE, errori);
+        if (errori.length() > 0) {
+            throw new DatiNonValidiException(errori.toString().trim());
+        }
+        Aula aula = modulo.getSceltaAula().getValue();
+        Docente docente = modulo.getSceltaDocente().getValue();
+        return new Prenotazione(aula == null ? null : aula.getCodice(), docente == null ? null : docente.getEmail(),
+                modulo.getSceltaTipo().getValue(), modulo.getCampoDenominazione().getText(),
+                modulo.getCampoData().getValue(), oraInizio, oraFine);
+    }
+
+    // un campo vuoto diventa null: sarà il costruttore di Prenotazione a dire che è obbligatorio
+    private LocalTime leggiOra(String testo, String errore, StringBuilder errori) {
+        if (testo == null || testo.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(testo.trim(), FORMATO_ORA_INSERITA);
+        } catch (DateTimeParseException ex) {
+            errori.append(errore).append('\n');
+            return null;
+        }
+    }
+
+    private String descriviConflitti(Prenotazione nuova, List<Prenotazione> conflitti) {
+        StringBuilder testo = new StringBuilder();
+        for (Prenotazione esistente : conflitti) {
+            testo.append(String.format(CONFLITTO, nuova.getData().format(Prenotazione.FORMATO_DATA),
+                    motivo(nuova, esistente), esistente)).append('\n');
+        }
+        return testo.toString();
+    }
+
+    private String motivo(Prenotazione nuova, Prenotazione esistente) {
+        boolean stessaAula = nuova.getCodiceAula().equals(esistente.getCodiceAula());
+        boolean stessoDocente = nuova.getEmailDocente().equals(esistente.getEmailDocente());
+        if (stessaAula && stessoDocente) {
+            return MOTIVO_AULA + " e " + MOTIVO_DOCENTE;
+        }
+        return stessaAula ? MOTIVO_AULA : MOTIVO_DOCENTE;
     }
 }
