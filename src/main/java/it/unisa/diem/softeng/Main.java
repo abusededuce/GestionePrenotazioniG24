@@ -1,6 +1,24 @@
 package it.unisa.diem.softeng;
 
+import it.unisa.diem.softeng.eccezioni.ArchivioException;
+import it.unisa.diem.softeng.model.Archivio;
+import it.unisa.diem.softeng.persistenza.ArchivioFile;
+import it.unisa.diem.softeng.servizi.ServizioAule;
+import it.unisa.diem.softeng.servizi.ServizioDocenti;
+import it.unisa.diem.softeng.servizi.ServizioPrenotazioni;
+import it.unisa.diem.softeng.ui.ControllerAule;
+import it.unisa.diem.softeng.ui.ControllerDocenti;
+import it.unisa.diem.softeng.ui.ControllerInserimento;
+import it.unisa.diem.softeng.ui.ControllerPrenotazioni;
+import it.unisa.diem.softeng.ui.Dialoghi;
+import it.unisa.diem.softeng.ui.FinestraPrincipale;
+import it.unisa.diem.softeng.ui.VistaAule;
+import it.unisa.diem.softeng.ui.VistaDocenti;
+import it.unisa.diem.softeng.ui.VistaPrenotazioni;
+import java.io.File;
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 /**
@@ -32,7 +50,35 @@ public class Main extends Application {
      */
     @Override
     public void start(Stage finestra) {
-        throw new UnsupportedOperationException();
+        ArchivioFile file = new ArchivioFile(new File(FILE_ARCHIVIO));
+        Archivio archivio;
+        try {
+            archivio = file.carica();
+        } catch (ArchivioException ex) {
+            // ED4.5: si chiude senza salvare, così il file resta com'è
+            Dialoghi.errore(ex.getMessage());
+            Platform.exit();
+            return;
+        }
+        archivio.setPersistenza(file);
+
+        ServizioAule servizioAule = new ServizioAule(archivio);
+        ServizioDocenti servizioDocenti = new ServizioDocenti(archivio);
+        ServizioPrenotazioni servizioPrenotazioni = new ServizioPrenotazioni(archivio);
+
+        ControllerAule controllerAule = new ControllerAule(servizioAule, servizioPrenotazioni, new VistaAule());
+        ControllerDocenti controllerDocenti = new ControllerDocenti(servizioDocenti, servizioPrenotazioni,
+                new VistaDocenti());
+        ControllerPrenotazioni controllerPrenotazioni = new ControllerPrenotazioni(servizioPrenotazioni,
+                servizioAule, servizioDocenti, new VistaPrenotazioni());
+        new ControllerInserimento(servizioPrenotazioni, servizioAule, servizioDocenti, controllerPrenotazioni);
+
+        FinestraPrincipale principale = new FinestraPrincipale(controllerAule, controllerDocenti,
+                controllerPrenotazioni);
+        finestra.setTitle(TITOLO);
+        Scene scena = new Scene(principale, LARGHEZZA, ALTEZZA);
+        finestra.setScene(scena);
+        finestra.show();
     }
 
     /**
