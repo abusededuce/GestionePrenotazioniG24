@@ -2,16 +2,25 @@ package it.unisa.diem.softeng.ui;
 
 import it.unisa.diem.softeng.model.Aula;
 import it.unisa.diem.softeng.model.Docente;
+import it.unisa.diem.softeng.model.Prenotazione;
 import it.unisa.diem.softeng.model.TipoAttivita;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.converter.LocalDateStringConverter;
 
 /**
  * @brief Finestra per inserire una prenotazione singola o ricorrente (IU3.1).
@@ -22,6 +31,10 @@ import javafx.stage.Stage;
  * logica: il salvataggio lo gestisce ControllerInserimento.
  */
 public class ModuloPrenotazione extends Stage {
+
+    private static final String TITOLO = "Nuova prenotazione";
+    private static final double SPAZIO = 10;
+    private static final String FORMATO_ORARIO = "hh:mm";
 
     private final ComboBox<Aula> sceltaAula = new ComboBox<>();
     private final ComboBox<Docente> sceltaDocente = new ComboBox<>();
@@ -42,7 +55,36 @@ public class ModuloPrenotazione extends Stage {
      * @param[in] docenti docenti tra cui scegliere.
      */
     public ModuloPrenotazione(List<Aula> aule, List<Docente> docenti) {
-        throw new UnsupportedOperationException();
+        sceltaAula.getItems().setAll(aule);
+        sceltaDocente.getItems().setAll(docenti);
+        sceltaTipo.getItems().setAll(TipoAttivita.values());
+        campoData.setConverter(new LocalDateStringConverter(Prenotazione.FORMATO_DATA, Prenotazione.FORMATO_DATA));
+        campoDataTermine.setConverter(new LocalDateStringConverter(Prenotazione.FORMATO_DATA,
+                Prenotazione.FORMATO_DATA));
+        campoOraInizio.setPromptText(FORMATO_ORARIO);
+        campoOraFine.setPromptText(FORMATO_ORARIO);
+        // la data di termine serve solo per una serie (IU3.1)
+        campoDataTermine.disableProperty().bind(sceltaRicorrente.selectedProperty().not());
+
+        GridPane campi = new GridPane();
+        campi.setHgap(SPAZIO);
+        campi.setVgap(SPAZIO);
+        campi.addRow(0, new Label("Aula"), sceltaAula);
+        campi.addRow(1, new Label("Docente"), sceltaDocente);
+        campi.addRow(2, new Label("Tipo di attività"), sceltaTipo);
+        campi.addRow(3, new Label("Denominazione"), campoDenominazione);
+        campi.addRow(4, new Label("Data"), campoData);
+        campi.addRow(5, new Label("Ora di inizio"), campoOraInizio);
+        campi.addRow(6, new Label("Ora di fine"), campoOraFine);
+        campi.addRow(7, new Label(""), sceltaRicorrente);
+        campi.addRow(8, new Label("Data di termine"), campoDataTermine);
+
+        VBox contenuto = new VBox(SPAZIO, campi, new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
+        contenuto.setPadding(new Insets(SPAZIO));
+        setTitle(TITOLO);
+        initModality(Modality.APPLICATION_MODAL);
+        Scene scena = new Scene(contenuto);
+        setScene(scena);
     }
 
     /**
@@ -54,7 +96,10 @@ public class ModuloPrenotazione extends Stage {
      * @param[in] oraFine ora di fine della ricerca.
      */
     public void precompila(Aula aula, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException();
+        sceltaAula.setValue(aula);
+        campoData.setValue(data);
+        campoOraInizio.setText(oraInizio.format(Prenotazione.FORMATO_ORA));
+        campoOraFine.setText(oraFine.format(Prenotazione.FORMATO_ORA));
     }
 
     /** @brief Restituisce l'elenco delle aule. */
