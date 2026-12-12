@@ -12,6 +12,7 @@ import it.unisa.diem.softeng.servizi.ServizioPrenotazioni;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -32,8 +33,15 @@ public class ControllerInserimento {
     private static final DateTimeFormatter FORMATO_ORA_INSERITA = DateTimeFormatter.ofPattern("H:mm");
     private static final String ERRORE_ORA_INIZIO = "L'ora di inizio deve essere nel formato hh:mm.";
     private static final String ERRORE_ORA_FINE = "L'ora di fine deve essere nel formato hh:mm.";
+    private static final String NESSUNA_SELEZIONE = "Selezionare un'aula tra quelle disponibili.";
     private static final String PRENOTAZIONE_INSERITA = "Prenotazione inserita.";
+    private static final String SERIE_INSERITA = "Serie inserita: %d occorrenze registrate.";
+    private static final String INTESTAZIONE_CONFLITTI =
+            "%d occorrenze su %d sono in conflitto con prenotazioni esistenti.";
     private static final String CONFLITTO = "%s: %s con %s";
+    private static final String SALVA_LIBERE = "Salva solo le date libere";
+    private static final String MODIFICA_DATI = "Modifica dati";
+    private static final String ANNULLA = "Annulla";
 
     private final ServizioPrenotazioni servizioPrenotazioni;
     private final ServizioAule servizioAule;
@@ -64,6 +72,7 @@ public class ControllerInserimento {
     private void initAzioni() {
         vista.getPulsanteNuova().setOnAction(evento -> apriModulo());
         vista.getPulsanteCercaDisponibili().setOnAction(evento -> cercaDisponibili());
+        vista.getPulsantePrenota().setOnAction(evento -> prenotaDisponibile());
     }
 
     private void cercaDisponibili() {
@@ -95,6 +104,10 @@ public class ControllerInserimento {
             Dialoghi.errore(ex.getMessage());
             return;
         }
+        if (modulo.getSceltaRicorrente().isSelected()) {
+            salvaSerie(modulo, prima);
+            return;
+        }
         try {
             servizioPrenotazioni.inserisciPrenotazione(prima);
             Dialoghi.informa(PRENOTAZIONE_INSERITA);
@@ -105,6 +118,70 @@ public class ControllerInserimento {
         } catch (GestionePrenotazioniException ex) {
             Dialoghi.errore(ex.getMessage());
         }
+    }
+
+    private void salvaSerie(ModuloPrenotazione modulo, Prenotazione prima) {
+        try {
+            List<Prenotazione> occorrenze = servizioPrenotazioni.creaOccorrenze(prima,
+                    modulo.getCampoDataTermine().getValue());
+            List<Prenotazione> libere = new ArrayList<>();
+            StringBuilder riepilogo = new StringBuilder();
+            for (Prenotazione occorrenza : occorrenze) {
+                List<Prenotazione> conflitti = servizioPrenotazioni.trovaConflitti(occorrenza);
+                if (conflitti.isEmpty()) {
+                    libere.add(occorrenza);
+                } else {
+                    riepilogo.append(descriviConflitti(occorrenza, conflitti));
+                }
+            }
+            if (libere.size() == occorrenze.size()) {
+                registraSerie(modulo, occorrenze);
+                return;
+            }
+            String intestazione = String.format(INTESTAZIONE_CONFLITTI, occorrenze.size() - libere.size(),
+                    occorrenze.size());
+            // IU3.3: se tutte le date sono occupate "Salva solo le date libere" non si propone
+            if (libere.isEmpty()) {
+                if (Dialoghi.scegli(intestazione, riepilogo.toString(), MODIFICA_DATI, ANNULLA) != 0) {
+                    modulo.close();
+                }
+                return;
+            }
+            int scelta = Dialoghi.scegli(intestazione, riepilogo.toString(), SALVA_LIBERE, MODIFICA_DATI, ANNULLA);
+            if (scelta == 0) {
+                registraSerie(modulo, libere);
+            } else if (scelta != 1) {
+                modulo.close();
+            }
+        } catch (GestionePrenotazioniException ex) {
+            Dialoghi.errore(ex.getMessage());
+        }
+    }
+
+    private void registraSerie(ModuloPrenotazione modulo, List<Prenotazione> occorrenze)
+            throws GestionePrenotazioniException {
+        servizioPrenotazioni.inserisciOccorrenze(occorrenze);
+        Dialoghi.informa(String.format(SERIE_INSERITA, occorrenze.size()));
+        chiudi(modulo);
+    }
+
+    // FI3.7: aula, data e fascia oraria arrivano già compilate dalla ricerca
+    private void prenotaDisponibile() {
+        Aula aula = vista.getTabellaDisponibili().getSelectionModel().getSelectedItem();
+        if (aula == null) {
+            Dialoghi.errore(NESSUNA_SELEZIONE);
+            return;
+        }
+        StringBuilder errori = new StringBuilder();
+        LocalTime oraInizio = leggiOra(vista.getCampoOraInizio().getText(), ERRORE_ORA_INIZIO, errori);
+        LocalTime oraFine = leggiOra(vista.getCampoOraFine().getText(), ERRORE_ORA_FINE, errori);
+        ModuloPrenotazione modulo = creaModulo();
+        if (errori.length() == 0 && vista.getCampoData().getValue() != null) {
+            modulo.precompila(aula, vista.getCampoData().getValue(), oraInizio, oraFine);
+        } else {
+            modulo.getSceltaAula().setValue(aula);
+        }
+        modulo.show();
     }
 
     private ModuloPrenotazione creaModulo() {
