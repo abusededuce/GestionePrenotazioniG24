@@ -56,6 +56,48 @@ public class ServizioPrenotazioniTest {
                 LocalTime.of(oraInizio, 0), LocalTime.of(oraFine, 0));
     }
 
+    // serie di tre occorrenze settimanali (domani, +7, +14) già registrata
+    private List<Prenotazione> registraSerieDiTre() throws Exception {
+        List<Prenotazione> occorrenze = servizio.creaOccorrenze(crea(p3, rossi, DOMANI, 9, 11),
+                DOMANI.plusDays(14));
+        servizio.inserisciOccorrenze(occorrenze);
+        return occorrenze;
+    }
+
+    @Test
+    public void testGetPrenotazioniSenzaFiltriOrdinate() throws Exception {
+        Prenotazione tardi = crea(p3, rossi, DOMANI, 14, 16);
+        Prenotazione presto = crea(p4, bianchi, DOMANI, 9, 11);
+        Prenotazione conclusa = crea(p3, bianchi, IERI, 8, 9);
+        archivio.aggiungiPrenotazioni(Arrays.asList(tardi, conclusa, presto));
+
+        // comprese le prenotazioni concluse
+        assertEquals(Arrays.asList(conclusa, presto, tardi), servizio.getPrenotazioni(null, null));
+    }
+
+    @Test
+    public void testGetPrenotazioniFiltri() throws Exception {
+        Prenotazione p3Rossi = crea(p3, rossi, DOMANI, 9, 11);
+        Prenotazione p3Bianchi = crea(p3, bianchi, DOMANI, 11, 13);
+        Prenotazione p4Rossi = crea(p4, rossi, DOMANI, 14, 16);
+        archivio.aggiungiPrenotazioni(Arrays.asList(p3Rossi, p3Bianchi, p4Rossi));
+
+        assertEquals(Arrays.asList(p3Rossi, p3Bianchi), servizio.getPrenotazioni("p3", null));
+        assertEquals(Arrays.asList(p3Rossi, p4Rossi), servizio.getPrenotazioni(null, "M.Rossi@unisa.it"));
+        assertEquals(Arrays.asList(p3Rossi), servizio.getPrenotazioni("P3", "m.rossi@unisa.it"));
+        assertTrue(servizio.getPrenotazioni("P4", "l.bianchi@unisa.it").isEmpty());
+    }
+
+    @Test
+    public void testGetNonConcluseEscludeConcluse() throws Exception {
+        Prenotazione conclusa = crea(p3, rossi, IERI, 9, 11);
+        Prenotazione futura = crea(p3, rossi, DOMANI, 9, 11);
+        archivio.aggiungiPrenotazioni(Arrays.asList(conclusa, futura));
+
+        assertEquals(Arrays.asList(futura), servizio.getNonConcluse("P3", null));
+        assertEquals(Arrays.asList(futura), servizio.getNonConcluse(null, rossi.getEmail()));
+    }
+
     @Test
     public void testCercaAuleDisponibiliConsecutive() throws Exception {
         archivio.aggiungiPrenotazioni(Collections.singletonList(crea(p3, rossi, DOMANI, 9, 11)));
@@ -218,6 +260,69 @@ public class ServizioPrenotazioniTest {
         assertThrows(DatiNonValidiException.class,
                 () -> servizio.inserisciOccorrenze(new ArrayList<Prenotazione>()));
         assertThrows(DatiNonValidiException.class, () -> servizio.inserisciOccorrenze(null));
+    }
+
+    @Test
+    public void testCancellaPrenotazione() throws Exception {
+        Prenotazione daCancellare = crea(p3, rossi, DOMANI, 9, 11);
+        Prenotazione daTenere = crea(p4, bianchi, DOMANI, 9, 11);
+        servizio.inserisciPrenotazione(daCancellare);
+        servizio.inserisciPrenotazione(daTenere);
+
+        servizio.cancellaPrenotazione(daCancellare);
+        assertEquals(Arrays.asList(daTenere), archivio.getPrenotazioni());
+    }
+
+    @Test
+    public void testCancellaPrenotazioneConclusa() throws Exception {
+        Prenotazione conclusa = crea(p3, rossi, IERI, 9, 11);
+        archivio.aggiungiPrenotazioni(Collections.singletonList(conclusa));
+        assertThrows(DatiNonValidiException.class, () -> servizio.cancellaPrenotazione(conclusa));
+        assertEquals(1, archivio.getPrenotazioni().size());
+    }
+
+    @Test
+    public void testCancellaPrenotazioneNonRegistrata() throws Exception {
+        Prenotazione assente = crea(p3, rossi, DOMANI, 9, 11);
+        assertThrows(DatiNonValidiException.class, () -> servizio.cancellaPrenotazione(assente));
+    }
+
+    @Test
+    public void testCancellaOccorrenzeSuccessiveDallUltimaEDallaPrima() throws Exception {
+        List<Prenotazione> serie = registraSerieDiTre();
+        assertEquals(1, servizio.cancellaOccorrenzeSuccessive(serie.get(2)));
+        assertEquals(Arrays.asList(serie.get(0), serie.get(1)), archivio.getPrenotazioni());
+        assertEquals(2, servizio.cancellaOccorrenzeSuccessive(serie.get(0)));
+        assertTrue(archivio.getPrenotazioni().isEmpty());
+    }
+
+    @Test
+    public void testCancellaOccorrenzeSuccessiveDaCentrale() throws Exception {
+        List<Prenotazione> serie = registraSerieDiTre();
+        List<Prenotazione> altraSerie = servizio.creaOccorrenze(crea(p4, bianchi, DOMANI, 9, 11),
+                DOMANI.plusDays(7));
+        servizio.inserisciOccorrenze(altraSerie);
+
+        assertEquals(2, servizio.cancellaOccorrenzeSuccessive(serie.get(1)));
+
+        // restano la prima occorrenza e l'altra serie, intatta
+        List<Prenotazione> attese = new ArrayList<>(altraSerie);
+        attese.add(serie.get(0));
+        Collections.sort(attese);
+        assertEquals(attese, archivio.getPrenotazioni());
+    }
+
+    @Test
+    public void testCancellaOccorrenzeSuccessiveSuSingolaONonRegistrata() throws Exception {
+        Prenotazione singola = crea(p3, rossi, DOMANI, 9, 11);
+        servizio.inserisciPrenotazione(singola);
+        assertThrows(DatiNonValidiException.class, () -> servizio.cancellaOccorrenzeSuccessive(singola));
+        assertEquals(1, archivio.getPrenotazioni().size());
+
+        List<Prenotazione> nonRegistrate = servizio.creaOccorrenze(crea(p4, bianchi, DOMANI, 9, 11),
+                DOMANI.plusDays(7));
+        assertThrows(DatiNonValidiException.class,
+                () -> servizio.cancellaOccorrenzeSuccessive(nonRegistrate.get(0)));
     }
 
 }
