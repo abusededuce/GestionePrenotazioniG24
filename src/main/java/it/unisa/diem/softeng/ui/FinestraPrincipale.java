@@ -1,5 +1,7 @@
 package it.unisa.diem.softeng.ui;
 
+import javafx.scene.Node;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 
 /**
@@ -28,6 +30,25 @@ public class FinestraPrincipale extends TabPane {
      */
     public FinestraPrincipale(ControllerAule controllerAule, ControllerDocenti controllerDocenti,
             ControllerPrenotazioni controllerPrenotazioni) {
-        throw new UnsupportedOperationException();
+        Tab schedaAule = creaScheda(SEZIONE_AULE, controllerAule.getVista());
+        Tab schedaDocenti = creaScheda(SEZIONE_DOCENTI, controllerDocenti.getVista());
+        Tab schedaPrenotazioni = creaScheda(SEZIONE_PRENOTAZIONI, controllerPrenotazioni.getVista());
+        getTabs().addAll(schedaAule, schedaDocenti, schedaPrenotazioni);
+
+        getSelectionModel().selectedItemProperty().addListener((osservato, vecchia, nuova) -> {
+            if (nuova == schedaAule) {
+                controllerAule.aggiorna();
+            } else if (nuova == schedaDocenti) {
+                controllerDocenti.aggiorna();
+            } else if (nuova == schedaPrenotazioni) {
+                controllerPrenotazioni.aggiorna();
+            }
+        });
+    }
+
+    private Tab creaScheda(String titolo, Node contenuto) {
+        Tab scheda = new Tab(titolo, contenuto);
+        scheda.setClosable(false);
+        return scheda;
     }
 }
