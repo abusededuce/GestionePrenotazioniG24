@@ -1,5 +1,5 @@
 \subsection{Approccio}
-Ogni classe che non fa parte della grafica avrà la sua classe di test JUnit~5 \texttt{NomeClasseTest} nello stesso package, in \texttt{src/test/java}. I test seguono un approccio \textbf{bottom-up}: prima le classi senza dipendenze (\texttt{Aula}, \texttt{Docente}, \texttt{Prenotazione}), poi \texttt{Archivio}, poi i servizi e infine la persistenza su file. Ogni classe di test prepara i dati in un metodo \texttt{@BeforeEach}.
+Ogni classe che non fa parte della grafica ha la sua classe di test JUnit~5 \texttt{NomeClasseTest} nello stesso package, in \texttt{src/test/java}. I test seguono un approccio \textbf{bottom-up}: prima le classi senza dipendenze (\texttt{Aula}, \texttt{Docente}, \texttt{Prenotazione}), poi \texttt{Archivio}, poi i servizi e infine la persistenza su file. Ogni classe di test prepara i dati in un metodo \texttt{@BeforeEach}.
 
 I casi di test si scelgono con le \textbf{classi di equivalenza} e il \textbf{boundary testing} sui confini tra le classi. L'oracolo sono le postcondizioni e gli invarianti scritti nei commenti Doxygen.
 
@@ -19,5 +19,29 @@ I casi di test si scelgono con le \textbf{classi di equivalenza} e il \textbf{bo
 \item Test dei servizi con un \texttt{Archivio} vero (senza stub): verificano insieme servizio, archivio e classi del dominio, per esempio una serie con conflitti seguita dall'inserimento delle sole occorrenze libere.
 \end{itemize}
 
-\subsection{Classi di test previste}
-\texttt{AulaTest}, \texttt{DocenteTest}, \texttt{PrenotazioneTest}, \texttt{TipoAttivitaTest}, \texttt{ArchivioTest}, \texttt{ArchivioFileTest}, \texttt{ServizioAuleTest}, \texttt{ServizioDocentiTest}, \texttt{ServizioPrenotazioniTest}. Le eccezioni si verificano dentro i test delle classi che le lanciano, con \texttt{assertThrows} e controllando il loro contenuto (per esempio la lista dei conflitti di \texttt{SovrapposizioneException}). La grafica (\texttt{ui}) e \texttt{Main} sono escluse, come prevede la traccia, e si provano a mano durante la demo.
+\subsection{Classi di test}
+Le classi di test sono tredici, con 111 casi di test in tutto, e \texttt{mvn test} li esegue tutti con esito positivo:
+
+\begin{center}
+\begin{tabular}{|l|l|r|}\hline
+\textbf{Classe di test} & \textbf{Package} & \textbf{Test} \\ \hline
+\texttt{AulaTest} & \texttt{model} & 8 \\ \hline
+\texttt{DocenteTest} & \texttt{model} & 7 \\ \hline
+\texttt{PrenotazioneTest} & \texttt{model} & 14 \\ \hline
+\texttt{TipoAttivitaTest} & \texttt{model} & 2 \\ \hline
+\texttt{ArchivioTest} & \texttt{model} & 18 \\ \hline
+\texttt{ArchivioFileTest} & \texttt{persistenza} & 8 \\ \hline
+\texttt{ServizioAuleTest} & \texttt{servizi} & 10 \\ \hline
+\texttt{ServizioDocentiTest} & \texttt{servizi} & 9 \\ \hline
+\texttt{ServizioPrenotazioniTest} & \texttt{servizi} & 24 \\ \hline
+\texttt{GestionePrenotazioniExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
+\texttt{DatiNonValidiExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
+\texttt{ArchivioExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
+\texttt{SovrapposizioneExceptionTest} & \texttt{eccezioni} & 2 \\ \hline
+\textbf{Totale} & & \textbf{111} \\ \hline
+\end{tabular}
+\end{center}
+
+Un caso di test può controllare più valori della stessa classe di equivalenza o i confini tra due classi (per esempio capienza minima 60, 61, 1 e 121 in un solo metodo). Il collegamento tra requisiti e metodi di test è nella tabella di tracciabilità del documento dei requisiti (sezione 10).
+
+I servizi confrontano le date con l'ora attuale (\texttt{LocalDateTime.now()}), quindi i loro test usano date relative al giorno dell'esecuzione (\texttt{LocalDate.now().plusDays(1)}); le prenotazioni concluse si inseriscono direttamente nell'archivio, che non controlla il passato perché ED3.5 è una regola del servizio. Le eccezioni si verificano dentro i test delle classi che le lanciano, con \texttt{assertThrows} e controllando il loro contenuto; in più ognuna ha una sua classe di test, che controlla i costruttori, la gerarchia (tutte controllate, con radice \texttt{GestionePrenotazioniException}) e la copia difensiva della lista dei conflitti di \texttt{SovrapposizioneException}. La grafica (\texttt{ui}) e \texttt{Main} sono escluse, come prevede la traccia, e si provano a mano durante la demo.
