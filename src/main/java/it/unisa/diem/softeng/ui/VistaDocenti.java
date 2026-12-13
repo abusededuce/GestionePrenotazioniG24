@@ -24,6 +24,8 @@ import javafx.scene.layout.VBox;
 public class VistaDocenti extends BorderPane {
 
     public static final String CRITERIO_COGNOME = "Cognome";
+
+
     public static final String CRITERIO_EMAIL = "E-mail";
 
     private static final double SPAZIO = 10;
@@ -74,6 +76,10 @@ public class VistaDocenti extends BorderPane {
                 new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
         modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
 
+        titoloModulo.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
+
         setTop(ricerca);
         setCenter(tabella);
         setBottom(comandi);
@@ -96,10 +102,10 @@ public class VistaDocenti extends BorderPane {
         campoEmail.setText(nuovo ? "" : docente.getEmail());
         campoNome.setText(nuovo ? "" : docente.getNome());
         campoCognome.setText(nuovo ? "" : docente.getCognome());
-        // l'e-mail è la chiave: in modifica si vede ma non si cambia (ED2.2)
+        
         campoEmail.setDisable(!nuovo);
         titoloModulo.setText(nuovo ? TITOLO_NUOVO : String.format(TITOLO_MODIFICA, docente.getEmail()));
-        // il cursore va sul primo campo da compilare, così il comando ha un effetto visibile
+        
         (nuovo ? campoEmail : campoNome).requestFocus();
     }
 

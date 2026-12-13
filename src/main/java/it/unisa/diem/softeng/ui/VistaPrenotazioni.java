@@ -98,6 +98,9 @@ public class VistaPrenotazioni extends BorderPane {
         campiRicerca.addRow(1, new Label("Ora di inizio"), campoOraInizio);
         campiRicerca.addRow(2, new Label("Ora di fine"), campoOraFine);
         Label titoloRicerca = new Label(TITOLO_RICERCA);
+        titoloRicerca.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteNuova.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
         VBox ricerca = new VBox(SPAZIO, titoloRicerca, campiRicerca, pulsanteCercaDisponibili,
                 tabellaDisponibili, pulsantePrenota);
         ricerca.setPadding(new Insets(0, 0, 0, SPAZIO));
