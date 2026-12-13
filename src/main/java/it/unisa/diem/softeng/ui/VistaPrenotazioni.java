@@ -30,8 +30,10 @@ import javafx.util.converter.LocalDateStringConverter;
  */
 public class VistaPrenotazioni extends BorderPane {
 
+    /** Testo di aiuto dei campi orario (IU4.8). */
+    public static final String FORMATO_ORARIO = "hh:mm";
+
     private static final double SPAZIO = 10;
-    private static final String FORMATO_ORARIO = "hh:mm";
     private static final double LARGHEZZA_RICERCA = 380;
     private static final String RICORRENTE = "Sì";
     private static final String TUTTE_LE_AULE = "Tutte le aule";
@@ -145,6 +147,7 @@ public class VistaPrenotazioni extends BorderPane {
     /** @brief Restituisce il comando Prenota per l'aula disponibile selezionata (FI3.7). */
     public Button getPulsantePrenota() { return pulsantePrenota; }
 
+    // generico perché serve sia per la tabella delle prenotazioni sia per quella delle aule
     private static <T> void aggiungiColonna(TableView<T> tabella, String titolo, Function<T, Object> valore) {
         TableColumn<T, Object> colonna = new TableColumn<>(titolo);
         colonna.setCellValueFactory(cella -> new ReadOnlyObjectWrapper<>(valore.apply(cella.getValue())));
