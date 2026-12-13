@@ -18,6 +18,14 @@ public class FinestraPrincipale extends TabPane {
     public static final String SEZIONE_DOCENTI = "Docenti";
     /** Titolo della sezione Prenotazioni. */
     public static final String SEZIONE_PRENOTAZIONI = "Prenotazioni";
+    /** Foglio di stile comune a tutte le finestre dell'applicazione. */
+    public static final String FOGLIO_STILE = FinestraPrincipale.class.getResource("stile.css").toExternalForm();
+    /** Classe di stile del comando principale di un riquadro. */
+    public static final String STILE_PRIMARIO = "primario";
+    /** Classe di stile dei comandi che cancellano dati. */
+    public static final String STILE_PERICOLO = "pericolo";
+    /** Classe di stile dei titoli dei riquadri. */
+    public static final String STILE_TITOLO = "titolo";
 
     /**
      * @brief Crea le tre schede con le viste dei controller.
