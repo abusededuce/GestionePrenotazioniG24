@@ -24,7 +24,8 @@ import javafx.scene.layout.VBox;
 public class VistaDocenti extends BorderPane {
 
     public static final String CRITERIO_COGNOME = "Cognome";
-    
+
+
     public static final String CRITERIO_EMAIL = "E-mail";
 
     private static final double SPAZIO = 10;
@@ -75,6 +76,10 @@ public class VistaDocenti extends BorderPane {
                 new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
         modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
 
+        titoloModulo.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
+
         setTop(ricerca);
         setCenter(tabella);
         setBottom(comandi);
@@ -97,8 +102,10 @@ public class VistaDocenti extends BorderPane {
         campoEmail.setText(nuovo ? "" : docente.getEmail());
         campoNome.setText(nuovo ? "" : docente.getNome());
         campoCognome.setText(nuovo ? "" : docente.getCognome());
+        
         campoEmail.setDisable(!nuovo);
         titoloModulo.setText(nuovo ? TITOLO_NUOVO : String.format(TITOLO_MODIFICA, docente.getEmail()));
+        
         (nuovo ? campoEmail : campoNome).requestFocus();
     }
 

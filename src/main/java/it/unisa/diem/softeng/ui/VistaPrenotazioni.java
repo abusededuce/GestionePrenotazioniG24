@@ -30,8 +30,10 @@ import javafx.util.converter.LocalDateStringConverter;
  */
 public class VistaPrenotazioni extends BorderPane {
 
+    
+    public static final String FORMATO_ORARIO = "hh:mm";
+
     private static final double SPAZIO = 10;
-    private static final String FORMATO_ORARIO = "hh:mm";
     private static final double LARGHEZZA_RICERCA = 380;
     private static final String RICORRENTE = "Sì";
     private static final String TUTTE_LE_AULE = "Tutte le aule";
@@ -96,6 +98,9 @@ public class VistaPrenotazioni extends BorderPane {
         campiRicerca.addRow(1, new Label("Ora di inizio"), campoOraInizio);
         campiRicerca.addRow(2, new Label("Ora di fine"), campoOraFine);
         Label titoloRicerca = new Label(TITOLO_RICERCA);
+        titoloRicerca.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteNuova.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
         VBox ricerca = new VBox(SPAZIO, titoloRicerca, campiRicerca, pulsanteCercaDisponibili,
                 tabellaDisponibili, pulsantePrenota);
         ricerca.setPadding(new Insets(0, 0, 0, SPAZIO));
@@ -144,6 +149,7 @@ public class VistaPrenotazioni extends BorderPane {
 
     /** @brief Restituisce il comando Prenota per l'aula disponibile selezionata (FI3.7). */
     public Button getPulsantePrenota() { return pulsantePrenota; }
+
 
     private static <T> void aggiungiColonna(TableView<T> tabella, String titolo, Function<T, Object> valore) {
         TableColumn<T, Object> colonna = new TableColumn<>(titolo);
