@@ -47,13 +47,13 @@ package ui {
 }
 
 class BorderPane
-class TabPane
+class StackPane
 class Stage
 
 VistaAule --|> BorderPane
 VistaDocenti --|> BorderPane
 VistaPrenotazioni --|> BorderPane
-FinestraPrincipale --|> TabPane
+FinestraPrincipale --|> StackPane
 ModuloPrenotazione --|> Stage
 
 FinestraPrincipale --> ControllerAule

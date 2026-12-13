@@ -39,6 +39,11 @@ Il progetto utilizza **Apache Maven** (configurato per **Java 8**) per la gestio
   mvn clean
   ```
 
+* **Avviare l'applicazione** (dopo `mvn package`, sempre dalla radice del progetto, perché l'archivio `archivio.dat` viene letto e salvato nella cartella di avvio):
+  ```bash
+  java -jar target/GestionePrenotazioniG24-1.0.jar
+  ```
+
 * **Generare la documentazione delle classi (cartella `html/`):**
   ```bash
   doxygen Doxyfile
