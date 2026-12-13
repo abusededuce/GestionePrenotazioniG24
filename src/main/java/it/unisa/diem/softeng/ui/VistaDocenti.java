@@ -24,10 +24,13 @@ import javafx.scene.layout.VBox;
 public class VistaDocenti extends BorderPane {
 
     public static final String CRITERIO_COGNOME = "Cognome";
+    
     public static final String CRITERIO_EMAIL = "E-mail";
 
     private static final double SPAZIO = 10;
     private static final String NESSUN_DOCENTE = "Nessun docente da mostrare";
+    private static final String TITOLO_NUOVO = "Nuovo docente";
+    private static final String TITOLO_MODIFICA = "Modifica docente %s";
 
     private final TableView<Docente> tabella = new TableView<>();
     private final ComboBox<String> sceltaCriterio = new ComboBox<>();
@@ -43,6 +46,7 @@ public class VistaDocenti extends BorderPane {
     private final TextField campoCognome = new TextField();
     private final Button pulsanteSalva = new Button("Salva");
     private final Button pulsanteAnnulla = new Button("Annulla");
+    private final Label titoloModulo = new Label();
 
     /**
      * @brief Crea la sezione con tabella (cognome, nome, e-mail), ricerca, comandi e modulo.
@@ -67,7 +71,7 @@ public class VistaDocenti extends BorderPane {
         campi.addRow(1, new Label("Nome"), campoNome);
         campi.addRow(2, new Label("Cognome"), campoCognome);
         campoEmail.setPromptText("nome" + Docente.DOMINIO_EMAIL);
-        VBox modulo = new VBox(SPAZIO, campi,
+        VBox modulo = new VBox(SPAZIO, titoloModulo, campi,
                 new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
         modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
 
@@ -83,7 +87,8 @@ public class VistaDocenti extends BorderPane {
     /**
      * @brief Riempie il modulo con i dati di un docente da modificare, oppure lo svuota per un nuovo docente.
      *
-     * In modifica l'e-mail è visibile ma non modificabile (IU2.2).
+     * In modifica l'e-mail è visibile ma non modificabile (IU2.2). Il titolo del
+     * modulo dice quale delle due operazioni è in corso.
      *
      * @param[in] docente docente da modificare, oppure null per un nuovo docente.
      */
@@ -92,8 +97,9 @@ public class VistaDocenti extends BorderPane {
         campoEmail.setText(nuovo ? "" : docente.getEmail());
         campoNome.setText(nuovo ? "" : docente.getNome());
         campoCognome.setText(nuovo ? "" : docente.getCognome());
-        // l'e-mail è la chiave: in modifica si vede ma non si cambia (ED2.2)
         campoEmail.setDisable(!nuovo);
+        titoloModulo.setText(nuovo ? TITOLO_NUOVO : String.format(TITOLO_MODIFICA, docente.getEmail()));
+        (nuovo ? campoEmail : campoNome).requestFocus();
     }
 
     /** @brief Restituisce la tabella dei docenti. */

@@ -4,6 +4,7 @@ package it.unisa.diem.softeng.model;
  * @brief Tipi di attività ammessi per una prenotazione (ED3.3).
  */
 public enum TipoAttivita {
+
     
     LEZIONE("Lezione"),
     
