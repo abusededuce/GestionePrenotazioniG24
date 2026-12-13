@@ -9,7 +9,7 @@ La grafica è scritta in JavaFX, costruita da codice (senza FXML) e segue il pat
 \end{figure}
 
 \begin{itemize}
-\item \texttt{FinestraPrincipale} è un \texttt{TabPane} con le tre sezioni Aule, Docenti e Prenotazioni (IU4.1). Quando si passa a una sezione chiama \texttt{aggiorna()} del suo controller, così, per esempio, le prenotazioni cancellate in cascata da Aule spariscono subito anche da Prenotazioni.
+\item \texttt{FinestraPrincipale} contiene un \texttt{TabPane} con le tre sezioni Aule, Docenti e Prenotazioni (IU4.1) e, in alto a destra, il logo dell'Ateneo. Quando si passa a una sezione chiama \texttt{aggiorna()} del suo controller, così, per esempio, le prenotazioni cancellate in cascata da Aule spariscono subito anche da Prenotazioni.
 \item \texttt{VistaAule} e \texttt{VistaDocenti} hanno la tabella, l'area di ricerca e, a lato, il \textbf{modulo} usato sia per l'inserimento sia per la modifica (IU1.2, IU2.2). \texttt{compilaModulo(null)} lo svuota per un nuovo elemento; \texttt{compilaModulo(elemento)} lo riempie e rende la chiave non modificabile. Il controller ricorda in quale dei due casi si trova con il campo \texttt{inModifica}.
 \item \texttt{VistaPrenotazioni} ha la tabella con i filtri per aula e docente (IU4.2) e un riquadro per la ricerca delle aule disponibili con il comando Prenota (IU3.2).
 \item \texttt{ModuloPrenotazione} è una finestra separata (\texttt{Stage}) per la nuova prenotazione (IU3.1). Il campo della data di termine è abilitato solo quando è spuntata la ricorrenza, con un \emph{binding} tra le due proprietà invece di un listener scritto a mano.
