@@ -67,7 +67,7 @@ public final class Dialoghi {
      * @return true se l'Operatore conferma, false se annulla o chiude la finestra.
      */
     public static boolean conferma(String messaggio) {
-        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, messaggio, CONFERMA, ANNULLA);
+        Alert finestra = crea(Alert.AlertType.CONFIRMATION, messaggio, CONFERMA, ANNULLA);
         finestra.setTitle(TITOLO_CONFERMA);
         finestra.setHeaderText(null);
         return finestra.showAndWait().orElse(ANNULLA) == CONFERMA;
@@ -91,7 +91,7 @@ public final class Dialoghi {
         elenco.setPrefSize(LARGHEZZA_ELENCO, ALTEZZA_ELENCO);
         Label totale = new Label(String.format(TESTO_CASCATA, ordinate.size()));
 
-        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, null, CONFERMA, ANNULLA);
+        Alert finestra = crea(Alert.AlertType.CONFIRMATION, null, CONFERMA, ANNULLA);
         finestra.setTitle(TITOLO_CONFERMA);
         finestra.setHeaderText(intestazione);
         finestra.getDialogPane().setContent(new VBox(SPAZIO, totale, elenco));
@@ -106,18 +106,22 @@ public final class Dialoghi {
      *
      * @param[in] intestazione domanda da porre.
      * @param[in] dettagli testo più lungo sotto la domanda (es. l'elenco dei conflitti); può essere vuoto.
-     * @param[in] opzioni etichette dei comandi, nell'ordine in cui compaiono.
+     * @param[in] opzioni etichette dei comandi, nell'ordine in cui compaiono; l'ultima è quella che annulla.
      *
      * @pre opzioni.length >= 2
+     * @post se l'Operatore chiude la finestra (X o Esc) il risultato è l'indice dell'ultima opzione.
      *
      * @return indice dell'opzione scelta.
      */
     public static int scegli(String intestazione, String dettagli, String... opzioni) {
         List<ButtonType> pulsanti = new ArrayList<>();
-        for (String opzione : opzioni) {
-            pulsanti.add(new ButtonType(opzione, ButtonBar.ButtonData.OTHER));
+        for (int i = 0; i < opzioni.length - 1; i++) {
+            pulsanti.add(new ButtonType(opzioni[i], ButtonBar.ButtonData.OTHER));
         }
-        Alert finestra = new Alert(Alert.AlertType.CONFIRMATION, null);
+        // JavaFX lascia chiudere la finestra con la X solo se c'è un pulsante di annullamento
+        ButtonType annulla = new ButtonType(opzioni[opzioni.length - 1], ButtonBar.ButtonData.CANCEL_CLOSE);
+        pulsanti.add(annulla);
+        Alert finestra = crea(Alert.AlertType.CONFIRMATION, null);
         finestra.setTitle(TITOLO_CONFERMA);
         finestra.setHeaderText(intestazione);
         finestra.getButtonTypes().setAll(pulsanti);
@@ -130,13 +134,19 @@ public final class Dialoghi {
             testo.setPrefSize(LARGHEZZA_ELENCO, ALTEZZA_ELENCO);
             finestra.getDialogPane().setContent(testo);
         }
-        return pulsanti.indexOf(finestra.showAndWait().orElse(pulsanti.get(pulsanti.size() - 1)));
+        return pulsanti.indexOf(finestra.showAndWait().orElse(annulla));
     }
 
     private static void mostra(Alert.AlertType tipo, String titolo, String messaggio) {
-        Alert finestra = new Alert(tipo, messaggio, ButtonType.OK);
+        Alert finestra = crea(tipo, messaggio, ButtonType.OK);
         finestra.setTitle(titolo);
         finestra.setHeaderText(null);
         finestra.showAndWait();
+    }
+
+    private static Alert crea(Alert.AlertType tipo, String messaggio, ButtonType... pulsanti) {
+        Alert finestra = new Alert(tipo, messaggio, pulsanti);
+        finestra.getDialogPane().getStylesheets().add(FinestraPrincipale.FOGLIO_STILE);
+        return finestra;
     }
 }
