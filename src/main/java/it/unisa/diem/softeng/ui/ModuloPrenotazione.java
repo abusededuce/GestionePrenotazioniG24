@@ -34,7 +34,6 @@ public class ModuloPrenotazione extends Stage {
 
     private static final String TITOLO = "Nuova prenotazione";
     private static final double SPAZIO = 10;
-    private static final String FORMATO_ORARIO = "hh:mm";
 
     private final ComboBox<Aula> sceltaAula = new ComboBox<>();
     private final ComboBox<Docente> sceltaDocente = new ComboBox<>();
@@ -61,8 +60,8 @@ public class ModuloPrenotazione extends Stage {
         campoData.setConverter(new LocalDateStringConverter(Prenotazione.FORMATO_DATA, Prenotazione.FORMATO_DATA));
         campoDataTermine.setConverter(new LocalDateStringConverter(Prenotazione.FORMATO_DATA,
                 Prenotazione.FORMATO_DATA));
-        campoOraInizio.setPromptText(FORMATO_ORARIO);
-        campoOraFine.setPromptText(FORMATO_ORARIO);
+        campoOraInizio.setPromptText(VistaPrenotazioni.FORMATO_ORARIO);
+        campoOraFine.setPromptText(VistaPrenotazioni.FORMATO_ORARIO);
         // la data di termine serve solo per una serie (IU3.1)
         campoDataTermine.disableProperty().bind(sceltaRicorrente.selectedProperty().not());
 
@@ -83,7 +82,9 @@ public class ModuloPrenotazione extends Stage {
         contenuto.setPadding(new Insets(SPAZIO));
         setTitle(TITOLO);
         initModality(Modality.APPLICATION_MODAL);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
         Scene scena = new Scene(contenuto);
+        scena.getStylesheets().add(FinestraPrincipale.FOGLIO_STILE);
         setScene(scena);
     }
 

@@ -33,6 +33,8 @@ public class VistaAule extends BorderPane {
 
     private static final double SPAZIO = 10;
     private static final String NESSUNA_AULA = "Nessuna aula da mostrare";
+    private static final String TITOLO_NUOVA = "Nuova aula";
+    private static final String TITOLO_MODIFICA = "Modifica aula %s";
 
     private final TableView<Aula> tabella = new TableView<>();
     private final ComboBox<String> sceltaCriterio = new ComboBox<>();
@@ -50,6 +52,7 @@ public class VistaAule extends BorderPane {
     private final TextField campoCapienza = new TextField();
     private final Button pulsanteSalva = new Button("Salva");
     private final Button pulsanteAnnulla = new Button("Annulla");
+    private final Label titoloModulo = new Label();
 
     /**
      * @brief Crea la sezione con tabella (codice, nome, edificio, piano, capienza), ricerca, comandi e modulo.
@@ -77,9 +80,13 @@ public class VistaAule extends BorderPane {
         campi.addRow(2, new Label("Edificio"), campoEdificio);
         campi.addRow(3, new Label("Piano"), campoPiano);
         campi.addRow(4, new Label("Capienza"), campoCapienza);
-        VBox modulo = new VBox(SPAZIO, campi,
+        VBox modulo = new VBox(SPAZIO, titoloModulo, campi,
                 new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
         modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
+
+        titoloModulo.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
 
         setTop(ricerca);
         setCenter(tabella);
@@ -93,7 +100,8 @@ public class VistaAule extends BorderPane {
     /**
      * @brief Riempie il modulo con i dati di un'aula da modificare, oppure lo svuota per una nuova aula.
      *
-     * In modifica il codice è visibile ma non modificabile (IU1.2).
+     * In modifica il codice è visibile ma non modificabile (IU1.2). Il titolo del
+     * modulo dice quale delle due operazioni è in corso.
      *
      * @param[in] aula aula da modificare, oppure null per una nuova aula.
      */
@@ -106,6 +114,9 @@ public class VistaAule extends BorderPane {
         campoCapienza.setText(nuova ? "" : String.valueOf(aula.getCapienza()));
         // il codice è la chiave: in modifica si vede ma non si cambia (ED1.2)
         campoCodice.setDisable(!nuova);
+        titoloModulo.setText(nuova ? TITOLO_NUOVA : String.format(TITOLO_MODIFICA, aula.getCodice()));
+        // il cursore va sul primo campo da compilare, così il comando ha un effetto visibile
+        (nuova ? campoCodice : campoNome).requestFocus();
     }
 
     /** @brief Restituisce la tabella delle aule. */
