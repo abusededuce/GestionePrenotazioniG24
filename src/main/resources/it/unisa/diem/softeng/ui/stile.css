@@ -1,0 +1,230 @@
+/*
+ * Foglio di stile dell'interfaccia (JavaFX 8, parte dal tema Modena).
+ * Blu inchiostro per azioni e selezione, rosso mattone solo per le cancellazioni,
+ * sfondo carta chiaro. Tutte le coppie testo/sfondo hanno contrasto almeno 4.5:1.
+ */
+
+.root {
+    -inchiostro: #1F2A37;
+    -testo-secondario: #5B6573;
+    -carta: #F6F4EF;
+    -bordo: #D9D4CA;
+    -primario: #1F4E79;
+    -primario-scuro: #18405F;
+    -selezione: #DCE7F3;
+    -pericolo: #A33A2B;
+    -pericolo-scuro: #86301F;
+
+    -fx-base: #FBFAF7;
+    -fx-background: -carta;
+    -fx-accent: -primario;
+    -fx-focus-color: -primario;
+    -fx-faint-focus-color: #1F4E7922;
+    -fx-text-base-color: -inchiostro;
+    -fx-text-background-color: -inchiostro;
+    -fx-prompt-text-fill: #6B7380;
+    -fx-font-size: 13px;
+}
+
+/* Fascia delle schede: è la parte che dà carattere alla finestra */
+.tab-pane > .tab-header-area {
+    -fx-padding: 8 12 0 12;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: -primario;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6 6 0 0;
+    -fx-padding: 6 18 6 18;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: #E3EAF2;
+    -fx-font-weight: bold;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: -primario-scuro;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -carta;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: -primario;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Etichette e comandi sulla stessa riga allineati al centro */
+HBox {
+    -fx-alignment: center-left;
+}
+
+/* Pulsanti */
+.button {
+    -fx-background-color: -bordo, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+    -fx-text-fill: -inchiostro;
+    -fx-padding: 5 14 5 14;
+}
+
+.button:hover {
+    -fx-background-color: -primario, white;
+}
+
+.button:pressed {
+    -fx-background-color: -primario, -selezione;
+}
+
+.button.primario {
+    -fx-background-color: -primario;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button.primario:hover {
+    -fx-background-color: -primario-scuro;
+}
+
+.button.pericolo {
+    -fx-background-color: -pericolo, white;
+    -fx-text-fill: -pericolo;
+}
+
+.button.pericolo:hover {
+    -fx-background-color: -pericolo;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+}
+
+.button.pericolo:pressed {
+    -fx-background-color: -pericolo-scuro;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+}
+
+.button:focused {
+    -fx-background-color: -fx-focus-color, white;
+    -fx-background-insets: -1, 1;
+}
+
+.button.primario:focused {
+    -fx-background-color: -fx-focus-color, -primario-scuro;
+    -fx-background-insets: -2, 0;
+}
+
+/* Campi di testo, elenchi e calendari */
+.text-field, .combo-box, .date-picker > .text-field {
+    -fx-background-color: -bordo, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+}
+
+.text-field:focused, .combo-box:focused, .date-picker:focused > .text-field {
+    -fx-background-color: -fx-focus-color, white;
+    -fx-background-insets: -1, 1;
+}
+
+.text-field:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -bordo, -carta;
+    -fx-text-fill: -testo-secondario;
+}
+
+/* Titoli dei riquadri (modulo, aule disponibili) */
+.label.titolo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primario;
+}
+
+/* Tabelle */
+.table-view {
+    -fx-background-color: -bordo, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 1;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #EEEAE2;
+    -fx-background-radius: 5 5 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent -bordo -bordo transparent;
+    -fx-border-width: 0 1 1 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -testo-secondario;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 7;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-cell-size: 30px;
+    -fx-border-color: transparent transparent #EFECE6 transparent;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FBFAF7;
+}
+
+.table-row-cell:empty, .table-row-cell:empty:hover {
+    -fx-background-color: white;
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #F0F4F9;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -selezione;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -inchiostro;
+}
+
+.table-view:focused .table-row-cell:selected {
+    -fx-background-color: -selezione;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 0 0 8;
+    -fx-alignment: center-left;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -testo-secondario;
+}
+
+/* Finestre di dialogo */
+.dialog-pane {
+    -fx-background-color: -carta;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: white;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -inchiostro;
+}

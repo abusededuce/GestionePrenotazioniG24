@@ -77,6 +77,7 @@ public class Main extends Application {
                 controllerPrenotazioni);
         finestra.setTitle(TITOLO);
         Scene scena = new Scene(principale, LARGHEZZA, ALTEZZA);
+        scena.getStylesheets().add(FinestraPrincipale.FOGLIO_STILE);
         finestra.setScene(scena);
         finestra.show();
     }
