@@ -82,7 +82,9 @@ public class ModuloPrenotazione extends Stage {
         contenuto.setPadding(new Insets(SPAZIO));
         setTitle(TITOLO);
         initModality(Modality.APPLICATION_MODAL);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
         Scene scena = new Scene(contenuto);
+        scena.getStylesheets().add(FinestraPrincipale.FOGLIO_STILE);
         setScene(scena);
     }
 
