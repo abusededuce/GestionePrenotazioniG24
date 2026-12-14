@@ -28,6 +28,7 @@ I \textbf{docenti} non sono utenti del sistema: sono dati gestiti dall'Operatore
 Archivio: Insieme di tutti i dati gestiti (aule, docenti, prenotazioni), salvato su file.\\
 Prenotazione: Assegnazione di un'aula a un docente responsabile per un'attività, in una data e in una fascia oraria.\\
 Fascia oraria: Intervallo compreso tra un'ora di inizio e un'ora di fine nella stessa data. L'ora di inizio è inclusa, l'ora di fine è esclusa: una prenotazione 9:00–11:00 occupa l'aula fino alle 11:00, ma non oltre.\\
+Orario di apertura: Intervallo della giornata in cui le aule si possono prenotare, dalle 8:00 alle 19:00 (vedi ED3.9).\\
 Serie (prenotazione ricorrente): Insieme di prenotazioni con gli stessi dati che si ripetono ogni settimana, nello stesso giorno e alla stessa ora, fino a una data di termine. Ogni prenotazione della serie è detta \textbf{occorrenza}.\\
 Sovrapposizione (conflitto): Due prenotazioni si sovrappongono se sono nella stessa data e le loro fasce orarie hanno almeno un istante in comune (vedi ED3.8).\\
 Prenotazione conclusa: Prenotazione la cui data e ora di fine è uguale o precedente al momento attuale.\\
@@ -58,6 +59,7 @@ C15 & E-mail istituzionale & L'e-mail di un docente deve appartenere al \textbf{
 C16 & Cancellazione di prenotazioni concluse & Si possono cancellare solo prenotazioni \textbf{non concluse}: quelle concluse costituiscono lo storico dell'aula e del docente. \\ \hline
 C17 & ``Filtrandole per aula o docente'' & I due filtri si possono usare \textbf{separatamente o insieme}. Usati insieme, si mostrano le prenotazioni che soddisfano entrambi. \\ \hline
 C18 & Durata minima di una serie & La data di termine di una serie deve essere almeno \textbf{7 giorni} dopo la data della prima occorrenza, così la serie ha almeno due occorrenze. Per una sola data si usa la prenotazione singola. \\ \hline
+C19 & Orario in cui si può prenotare & La traccia non indica limiti. In corso d'opera il gruppo ha deciso che le aule si possono prenotare \textbf{solo dalle 8:00 alle 19:00}, estremi inclusi: si escludono così le prenotazioni notturne. \\ \hline
 \end{longtable}
 
 \subsection{Codifica e priorità dei requisiti}
@@ -95,4 +97,4 @@ SHOULD HAVE & Importante, ma la sua assenza non rende il sistema un fallimento. 
 NICE TO HAVE & Da realizzare solo se costa poco. & Funzionalità non richieste dalla traccia, proposte dal gruppo. \\ \hline
 \end{tabular}
 \end{center}
-Per le funzionalità individuali si indica anche il \textbf{rischio tecnico} (Basso, Medio, Alto), cioè la difficoltà prevista nel realizzarle. La voce \textbf{Fonte} indica da dove nasce il requisito: la traccia del progetto oppure uno dei chiarimenti C1–C18. La voce \textbf{Stato} indica se il requisito è accettato per questa versione o rimandato.
+Per le funzionalità individuali si indica anche il \textbf{rischio tecnico} (Basso, Medio, Alto), cioè la difficoltà prevista nel realizzarle. La voce \textbf{Fonte} indica da dove nasce il requisito: la traccia del progetto oppure uno dei chiarimenti C1–C19. La voce \textbf{Stato} indica se il requisito è accettato per questa versione o rimandato.

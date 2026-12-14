@@ -30,3 +30,7 @@ Priorità: MUST\\Fonte: Traccia, C4
 \subsubsection{[ED3.8] Definizione di sovrapposizione}
 Due prenotazioni A e B si \textbf{sovrappongono} se hanno la stessa data e \texttt{inizioA \textless{} fineB} e \texttt{inizioB \textless{} fineA}. Ne segue che prenotazioni consecutive (fine di A = inizio di B) non si sovrappongono.\\
 Priorità: MUST\\Fonte: Traccia, C7
+
+\subsubsection{[ED3.9] Orario di apertura}
+La fascia oraria di una prenotazione è compresa nell'orario di apertura delle aule: l'ora di inizio non può essere prima delle \textbf{8:00} e l'ora di fine non può essere dopo le \textbf{19:00}; i due estremi sono ammessi. Lo stesso vincolo vale per la fascia della ricerca delle aule disponibili. Le prenotazioni già registrate non vengono modificate.\\
+Priorità: NICE TO HAVE\\Fonte: C19 (proposta del gruppo)
