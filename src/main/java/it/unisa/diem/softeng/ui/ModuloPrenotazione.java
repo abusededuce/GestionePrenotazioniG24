@@ -86,6 +86,8 @@ public class ModuloPrenotazione extends Stage {
         Scene scena = new Scene(contenuto);
         scena.getStylesheets().add(FinestraPrincipale.FOGLIO_STILE);
         setScene(scena);
+        // JavaFX calcola l'altezza prima di applicare il foglio di stile: senza questa riga i pulsanti sono tagliati
+        setOnShown(evento -> sizeToScene());
     }
 
     /**

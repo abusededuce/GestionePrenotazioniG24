@@ -125,6 +125,10 @@ public final class Dialoghi {
         finestra.setTitle(TITOLO_CONFERMA);
         finestra.setHeaderText(intestazione);
         finestra.getButtonTypes().setAll(pulsanti);
+        for (ButtonType pulsante : pulsanti) {
+            // larghezza in base al testo: con quella uniforme le etichette lunghe sono tagliate
+            ButtonBar.setButtonUniformSize(finestra.getDialogPane().lookupButton(pulsante), false);
+        }
         if (dettagli == null || dettagli.isEmpty()) {
             finestra.setContentText(null);
         } else {
