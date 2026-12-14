@@ -76,6 +76,10 @@ public class VistaDocenti extends BorderPane {
                 new HBox(SPAZIO, pulsanteSalva, pulsanteAnnulla));
         modulo.setPadding(new Insets(0, 0, 0, SPAZIO));
 
+        titoloModulo.getStyleClass().add(FinestraPrincipale.STILE_TITOLO);
+        pulsanteSalva.getStyleClass().add(FinestraPrincipale.STILE_PRIMARIO);
+        pulsanteCancella.getStyleClass().add(FinestraPrincipale.STILE_PERICOLO);
+
         setTop(ricerca);
         setCenter(tabella);
         setBottom(comandi);
