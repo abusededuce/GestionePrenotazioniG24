@@ -121,6 +121,18 @@ public class ServizioPrenotazioniTest {
     }
 
     @Test
+    public void testCercaAuleDisponibiliFuoriOrarioApertura() throws DatiNonValidiException {
+        // ED3.9: la giornata intera 8-19 si può cercare, un minuto in più no
+        LocalTime otto = LocalTime.of(8, 0);
+        LocalTime diciannove = LocalTime.of(19, 0);
+        assertFalse(servizio.cercaAuleDisponibili(DOMANI.plusDays(1), otto, diciannove).isEmpty());
+        assertThrows(DatiNonValidiException.class,
+                () -> servizio.cercaAuleDisponibili(DOMANI, otto.minusMinutes(1), diciannove));
+        assertThrows(DatiNonValidiException.class,
+                () -> servizio.cercaAuleDisponibili(DOMANI, otto, diciannove.plusMinutes(1)));
+    }
+
+    @Test
     public void testCercaAuleDisponibiliFasciaNonValida() {
         LocalTime nove = LocalTime.of(9, 0);
         assertThrows(DatiNonValidiException.class, () -> servizio.cercaAuleDisponibili(DOMANI, nove, nove));

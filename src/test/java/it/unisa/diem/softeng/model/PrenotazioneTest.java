@@ -83,6 +83,28 @@ public class PrenotazioneTest {
     }
 
     @Test
+    public void testCostruttoreOrarioAperturaEstremiInclusi() throws DatiNonValidiException {
+        // ED3.9: la giornata intera 8-19 è ammessa
+        Prenotazione giornata = crea("P3", "m.rossi@unisa.it", DATA, 8, 19);
+        assertEquals(Prenotazione.ORA_APERTURA, giornata.getOraInizio());
+        assertEquals(Prenotazione.ORA_CHIUSURA, giornata.getOraFine());
+    }
+
+    @Test
+    public void testCostruttoreFuoriOrarioApertura() {
+        // un minuto prima dell'apertura
+        DatiNonValidiException ex = assertThrows(DatiNonValidiException.class, () -> new Prenotazione("P3",
+                "m.rossi@unisa.it", TipoAttivita.LEZIONE, "IS", DATA, LocalTime.of(7, 59), NOVE));
+        assertEquals(Prenotazione.ERRORE_ORARIO_APERTURA, ex.getMessage());
+        // un minuto dopo la chiusura
+        assertThrows(DatiNonValidiException.class, () -> new Prenotazione("P3", "m.rossi@unisa.it",
+                TipoAttivita.LEZIONE, "IS", DATA, UNDICI, LocalTime.of(19, 1)));
+        // tutta di notte
+        assertThrows(DatiNonValidiException.class, () -> crea("P3", "m.rossi@unisa.it", DATA, 20, 22));
+        assertThrows(DatiNonValidiException.class, () -> crea("P3", "m.rossi@unisa.it", DATA, 5, 7));
+    }
+
+    @Test
     public void testCostruttoreCampiMancanti() {
         DatiNonValidiException ex = assertThrows(DatiNonValidiException.class,
                 () -> new Prenotazione(null, "", null, " ", null, null, null));

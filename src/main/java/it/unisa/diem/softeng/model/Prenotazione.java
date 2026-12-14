@@ -23,6 +23,7 @@ import java.util.Objects;
  *            oraInizio e oraFine non sono null.
  * @invariant denominazione non è vuota.
  * @invariant oraInizio < oraFine (ED3.4).
+ * @invariant la fascia oraria è compresa tra ORA_APERTURA e ORA_CHIUSURA (ED3.9).
  * @invariant idSerie e dataTermine sono entrambi null oppure entrambi non null.
  */
 public class Prenotazione implements Comparable<Prenotazione>, Serializable {
@@ -32,6 +33,16 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
 
     /** Formato degli orari mostrato all'Operatore (IU4.8). */
     public static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    /** Ora di apertura delle aule: prima non si può prenotare (ED3.9). */
+    public static final LocalTime ORA_APERTURA = LocalTime.of(8, 0);
+
+    /** Ora di chiusura delle aule: una prenotazione finisce al più tardi a quest'ora (ED3.9). */
+    public static final LocalTime ORA_CHIUSURA = LocalTime.of(19, 0);
+
+    /** Messaggio per una fascia fuori dall'orario di apertura, usato anche dalla ricerca delle aule (ED3.9). */
+    public static final String ERRORE_ORARIO_APERTURA = "Le aule si possono prenotare solo dalle "
+            + FORMATO_ORA.format(ORA_APERTURA) + " alle " + FORMATO_ORA.format(ORA_CHIUSURA) + ".";
 
     private static final long serialVersionUID = 1L;
 
@@ -70,7 +81,8 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
      * @post !isRicorrente()
      *
      * @throws DatiNonValidiException se un parametro è null, se la denominazione è
-     *         vuota o se oraFine non è successiva a oraInizio.
+     *         vuota, se oraFine non è successiva a oraInizio o se la fascia è fuori
+     *         dall'orario di apertura.
      */
     public Prenotazione(String codiceAula, String emailDocente, TipoAttivita tipo, String denominazione,
             LocalDate data, LocalTime oraInizio, LocalTime oraFine) throws DatiNonValidiException {
@@ -114,6 +126,8 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
         aggiungiErroreSe(oraInizio == null, ERRORE_ORA_INIZIO, errori);
         aggiungiErroreSe(oraFine == null, ERRORE_ORA_FINE, errori);
         aggiungiErroreSe(oraInizio != null && oraFine != null && !oraFine.isAfter(oraInizio), ERRORE_ORARI, errori);
+        aggiungiErroreSe(oraInizio != null && oraFine != null && !isInOrarioApertura(oraInizio, oraFine),
+                ERRORE_ORARIO_APERTURA, errori);
         if (ricorrente) {
             aggiungiErroreSe(isVuoto(idSerie), ERRORE_SERIE, errori);
             aggiungiErroreSe(dataTermine == null, ERRORE_DATA_TERMINE, errori);
@@ -130,6 +144,18 @@ public class Prenotazione implements Comparable<Prenotazione>, Serializable {
         this.oraFine = oraFine;
         this.idSerie = idSerie;
         this.dataTermine = dataTermine;
+    }
+
+    /**
+     * @brief Dice se una fascia oraria è compresa nell'orario di apertura, estremi inclusi (ED3.9).
+     *
+     * @param[in] inizio ora di inizio della fascia.
+     * @param[in] fine ora di fine della fascia.
+     *
+     * @pre inizio e fine non sono null.
+     */
+    public static boolean isInOrarioApertura(LocalTime inizio, LocalTime fine) {
+        return !inizio.isBefore(ORA_APERTURA) && !fine.isAfter(ORA_CHIUSURA);
     }
 
     /** @brief Restituisce il codice dell'aula prenotata. */

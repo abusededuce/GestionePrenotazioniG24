@@ -97,12 +97,16 @@ public class ServizioPrenotazioni {
      *
      * @return aule libere ordinate per codice.
      *
-     * @throws DatiNonValidiException se un parametro è null o se oraFine non è successiva a oraInizio.
+     * @throws DatiNonValidiException se un parametro è null, se oraFine non è successiva a oraInizio
+     *         o se la fascia è fuori dall'orario di apertura (ED3.9).
      */
     public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine)
             throws DatiNonValidiException {
         if (data == null || oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio)) {
             throw new DatiNonValidiException(ERRORE_FASCIA);
+        }
+        if (!Prenotazione.isInOrarioApertura(oraInizio, oraFine)) {
+            throw new DatiNonValidiException(Prenotazione.ERRORE_ORARIO_APERTURA);
         }
         List<Aula> disponibili = new ArrayList<>();
         for (Aula aula : archivio.getAule()) {
