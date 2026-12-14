@@ -5,13 +5,13 @@ package it.unisa.diem.softeng.model;
  */
 public enum TipoAttivita {
 
-    
+    /** Lezione di un corso. */
     LEZIONE("Lezione"),
-    
+    /** Esame o prova scritta. */
     ESAME("Esame"),
-    
+    /** Seminario o conferenza. */
     SEMINARIO("Seminario"),
-    
+    /** Qualsiasi altra attività. */
     ALTRO("Altro");
 
     private final String etichetta;

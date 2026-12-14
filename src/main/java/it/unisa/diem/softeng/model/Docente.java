@@ -14,7 +14,7 @@ import java.io.Serializable;
  */
 public class Docente implements Comparable<Docente>, Serializable {
 
-    
+    /** Dominio istituzionale con cui deve terminare l'e-mail (ED2.3). */
     public static final String DOMINIO_EMAIL = "@unisa.it";
 
     private static final long serialVersionUID = 1L;
@@ -113,7 +113,7 @@ public class Docente implements Comparable<Docente>, Serializable {
         return cognome + " " + nome + " (" + email + ")";
     }
 
-
+    // la parte locale deve esserci e non avere spazi né altre @ (ED2.3)
     private static boolean isEmailIstituzionale(String email) {
         if (!email.endsWith(DOMINIO_EMAIL)) {
             return false;
