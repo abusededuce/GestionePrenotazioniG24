@@ -30,6 +30,8 @@ package model {
     + getEtichetta() : String
   }
   class Prenotazione {
+    + {static} ORA_APERTURA : LocalTime
+    + {static} ORA_CHIUSURA : LocalTime
     - codiceAula : String
     - emailDocente : String
     - denominazione : String
@@ -38,6 +40,7 @@ package model {
     - oraFine : LocalTime
     - idSerie : String
     - dataTermine : LocalDate
+    + {static} isInOrarioApertura(inizio, fine) : boolean
     + isRicorrente() : boolean
     + isConclusa(adesso : LocalDateTime) : boolean
     + siSovrappone(data, inizio, fine) : boolean

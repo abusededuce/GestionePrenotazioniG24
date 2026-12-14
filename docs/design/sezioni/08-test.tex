@@ -7,9 +7,9 @@ I casi di test si scelgono con le \textbf{classi di equivalenza} e il \textbf{bo
 \begin{itemize}
 \item \texttt{Aula}: capienza 0 (rifiutata) e 1 (accettata); piano negativo e 0 (accettati); codice con spazi o minuscole (memorizzato pulito e in maiuscolo); più campi sbagliati insieme (tutti nel messaggio).
 \item \texttt{Docente}: e-mail \texttt{@unisa.it}, \texttt{@studenti.unisa.it} e senza parte locale; maiuscole nell'e-mail; ordinamento a parità di cognome.
-\item \texttt{Prenotazione}: fine uguale all'inizio (rifiutata) e un minuto dopo; sovrapposizione con prenotazioni consecutive (no), contenute, parzialmente sovrapposte e in altra data; \texttt{isConclusa} con fine uguale ad adesso, un minuto prima e un minuto dopo.
+\item \texttt{Prenotazione}: fine uguale all'inizio (rifiutata) e un minuto dopo; sovrapposizione con prenotazioni consecutive (no), contenute, parzialmente sovrapposte e in altra data; fascia 8:00--19:00 (accettata), inizio alle 7:59 e fine alle 19:01 (rifiutati); \texttt{isConclusa} con fine uguale ad adesso, un minuto prima e un minuto dopo.
 \item \texttt{Archivio}: chiave duplicata con maiuscole diverse; cascata di aula e docente (anche delle prenotazioni concluse); aggiunta di una lista con conflitto interno (nessuna registrata); ripristino dopo un salvataggio fallito, con una \texttt{Persistenza} di prova (\emph{stub}) che lancia sempre \texttt{ArchivioException}.
-\item \texttt{ServizioPrenotazioni}: data di termine a 6 e a 7 giorni dalla prima; serie con l'ultima occorrenza proprio sulla data di termine; prenotazione che inizia nel passato; cancellazione delle occorrenze successive dalla prima, da una centrale e dall'ultima; ricerca delle aule disponibili con prenotazioni consecutive alla fascia cercata.
+\item \texttt{ServizioPrenotazioni}: data di termine a 6 e a 7 giorni dalla prima; serie con l'ultima occorrenza proprio sulla data di termine; prenotazione che inizia nel passato; cancellazione delle occorrenze successive dalla prima, da una centrale e dall'ultima; ricerca delle aule disponibili con prenotazioni consecutive alla fascia cercata e con una fascia fuori dall'orario di apertura.
 \item \texttt{ServizioAule}, \texttt{ServizioDocenti}: ricerche senza risultati, con testo in maiuscolo, con capienza minima uguale alla capienza di un'aula.
 \end{itemize}
 
@@ -20,25 +20,25 @@ I casi di test si scelgono con le \textbf{classi di equivalenza} e il \textbf{bo
 \end{itemize}
 
 \subsection{Classi di test}
-Le classi di test sono tredici, con 111 casi di test in tutto, e \texttt{mvn test} li esegue tutti con esito positivo:
+Le classi di test sono tredici, con 114 casi di test in tutto, e \texttt{mvn test} li esegue tutti con esito positivo:
 
 \begin{center}
 \begin{tabular}{|l|l|r|}\hline
 \textbf{Classe di test} & \textbf{Package} & \textbf{Test} \\ \hline
 \texttt{AulaTest} & \texttt{model} & 8 \\ \hline
 \texttt{DocenteTest} & \texttt{model} & 7 \\ \hline
-\texttt{PrenotazioneTest} & \texttt{model} & 14 \\ \hline
+\texttt{PrenotazioneTest} & \texttt{model} & 16 \\ \hline
 \texttt{TipoAttivitaTest} & \texttt{model} & 2 \\ \hline
 \texttt{ArchivioTest} & \texttt{model} & 18 \\ \hline
 \texttt{ArchivioFileTest} & \texttt{persistenza} & 8 \\ \hline
 \texttt{ServizioAuleTest} & \texttt{servizi} & 10 \\ \hline
 \texttt{ServizioDocentiTest} & \texttt{servizi} & 9 \\ \hline
-\texttt{ServizioPrenotazioniTest} & \texttt{servizi} & 24 \\ \hline
+\texttt{ServizioPrenotazioniTest} & \texttt{servizi} & 25 \\ \hline
 \texttt{GestionePrenotazioniExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
 \texttt{DatiNonValidiExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
 \texttt{ArchivioExceptionTest} & \texttt{eccezioni} & 3 \\ \hline
 \texttt{SovrapposizioneExceptionTest} & \texttt{eccezioni} & 2 \\ \hline
-\textbf{Totale} & & \textbf{111} \\ \hline
+\textbf{Totale} & & \textbf{114} \\ \hline
 \end{tabular}
 \end{center}
 

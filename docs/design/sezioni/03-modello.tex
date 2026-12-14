@@ -24,6 +24,8 @@ stessa data && oraInizio < fine && inizio < oraFine
 \end{lstlisting}
 Con il minore stretto le prenotazioni consecutive (9--11 e 11--13) non si sovrappongono. Il metodo riceve una data e due orari, non un'altra prenotazione, perché serve anche alla ricerca delle aule disponibili, dove c'è solo una fascia (FI3.1). Sopra di esso \texttt{isInConflittoCon(altra)} aggiunge la condizione ``stessa aula o stesso docente'' (FI3.4, FI3.5). Avere la regola in un solo metodo evita di riscriverla in più classi (DRY) e la rende facile da testare con i casi limite.
 
+\paragraph{Orario di apertura.} Le aule si possono prenotare dalle 8:00 alle 19:00 (ED3.9). Gli estremi sono le costanti \texttt{ORA\_APERTURA} e \texttt{ORA\_CHIUSURA} di \texttt{Prenotazione}, e il confronto è solo nel metodo \texttt{isInOrarioApertura(inizio, fine)}. Il costruttore lo usa come gli altri vincoli, quindi una prenotazione di notte non può esistere, né singola né come occorrenza di una serie. Il metodo è statico e riceve due orari perché, come \texttt{siSovrappone}, serve anche alla ricerca delle aule disponibili, dove una prenotazione ancora non c'è (DRY).
+
 \paragraph{Prenotazioni concluse.} \texttt{isConclusa(adesso)} confronta la fine della prenotazione con il momento ricevuto come parametro. Il parametro, invece di leggere l'orologio dentro il metodo, permette ai test di provare i casi limite (fine uguale ad adesso, un minuto prima, un minuto dopo).
 
 \paragraph{Ordinamento e formati.} Le prenotazioni si ordinano per data, ora di inizio e codice dell'aula (FI4.1). I formati di data e ora mostrati all'Operatore (IU4.8) sono le costanti \texttt{FORMATO\_DATA} e \texttt{FORMATO\_ORA} di \texttt{Prenotazione}, usate sia dal suo \texttt{toString()} sia dalle tabelle della grafica.
