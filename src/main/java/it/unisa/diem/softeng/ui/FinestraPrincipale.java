@@ -18,24 +18,34 @@ import javafx.scene.layout.StackPane;
  */
 public class FinestraPrincipale extends StackPane {
 
+    /** Titolo della sezione Aule. */
     public static final String SEZIONE_AULE = "Aule";
 
+    /** Titolo della sezione Docenti. */
     public static final String SEZIONE_DOCENTI = "Docenti";
 
+    /** Titolo della sezione Prenotazioni. */
     public static final String SEZIONE_PRENOTAZIONI = "Prenotazioni";
 
+    /** Foglio di stile comune a tutte le finestre dell'applicazione. */
     public static final String FOGLIO_STILE = FinestraPrincipale.class.getResource("stile.css").toExternalForm();
 
+    /** Classe di stile del comando principale di un riquadro. */
     public static final String STILE_PRIMARIO = "primario";
 
+    /** Classe di stile dei comandi che cancellano dati. */
     public static final String STILE_PERICOLO = "pericolo";
 
+    /** Classe di stile dei titoli dei riquadri. */
     public static final String STILE_TITOLO = "titolo";
 
+    /** Immagine del logo dell'Ateneo, nella stessa cartella del foglio di stile. */
     public static final String LOGO = "logo-unisa.png";
 
+    /** Altezza del logo in pixel, pensata per la fascia delle schede. */
     public static final double ALTEZZA_LOGO = 38;
 
+    /** Margine tra il logo e i bordi superiore e destro della finestra. */
     public static final double MARGINE_LOGO = 6;
 
     /**
