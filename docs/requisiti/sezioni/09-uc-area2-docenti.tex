@@ -18,7 +18,7 @@ Post-condizioni: Il nuovo docente è registrato nell'archivio, l'archivio è sal
 \item L'Operatore compila i campi e conferma.
 \item Il sistema verifica che i dati rispettino i vincoli ED2.1 ed ED2.3.
 \item Il sistema verifica che non esista un altro docente con la stessa e-mail (ED2.2).
-\item Il sistema registra il docente, salva l'archivio, chiude il modulo e mostra la lista aggiornata con un messaggio di esito.
+\item Il sistema registra il docente, salva l'archivio, svuota il modulo e mostra la lista aggiornata con un messaggio di esito.
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
@@ -48,7 +48,7 @@ Post-condizioni: Nome e cognome del docente sono aggiornati nell'archivio, l'arc
 \item Il sistema mostra il modulo del docente con i dati attuali; l'e-mail è visibile ma non modificabile.
 \item L'Operatore modifica nome e/o cognome e conferma.
 \item Il sistema verifica che i dati rispettino il vincolo ED2.1.
-\item Il sistema aggiorna il docente, salva l'archivio, chiude il modulo e mostra la lista aggiornata con un messaggio di esito.
+\item Il sistema aggiorna il docente, salva l'archivio, svuota il modulo e mostra la lista aggiornata con un messaggio di esito.
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
@@ -111,7 +111,7 @@ Post-condizioni: Il sistema mostra tutti i docenti registrati ordinati per cogno
 \begin{itemize}
 \item \textbf{2a.} Non è registrato nessun docente:
 \begin{itemize}
-\item 2a.1 Il sistema mostra la tabella vuota con il messaggio ``Nessun docente registrato''.
+\item 2a.1 Il sistema mostra la tabella vuota con il messaggio ``Nessun docente da mostrare''.
 \end{itemize}
 \end{itemize}
 
@@ -141,7 +141,7 @@ Post-condizioni: Il sistema mostra i docenti che soddisfano il criterio scelto, 
 \end{itemize}
 \item \textbf{4a.} Nessun docente soddisfa il criterio:
 \begin{itemize}
-\item 4a.1 Il sistema mostra la tabella vuota con il messaggio ``Nessun docente trovato''.
+\item 4a.1 Il sistema mostra la tabella vuota con il messaggio ``Nessun docente da mostrare''.
 \end{itemize}
 \item \textbf{4b.} L'Operatore sceglie di tornare alla lista completa:
 \begin{itemize}

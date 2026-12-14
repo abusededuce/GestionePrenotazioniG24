@@ -1,5 +1,6 @@
 @startuml package
 !include _stile.iuml
+set separator none
 title Package di it.unisa.diem.softeng
 
 package "it.unisa.diem.softeng" {
@@ -19,6 +20,8 @@ package "it.unisa.diem.softeng" {
 Main ..> ui
 Main ..> servizi
 Main ..> persistenza
+Main ..> model
+Main ..> eccezioni
 ui ..> servizi
 ui ..> model
 servizi ..> model
@@ -27,4 +30,5 @@ ui ..> eccezioni
 servizi ..> eccezioni
 persistenza ..> eccezioni
 model ..> eccezioni
+eccezioni ..> model : Sovrapposizione\nException
 @enduml

@@ -22,7 +22,7 @@ package model {
     + getEmail() : String
     + compareTo(altro : Docente) : int
   }
-  enum TipoAttivita {
+  enum TipoAttivita <<enumeration>> {
     LEZIONE
     ESAME
     SEMINARIO
@@ -65,7 +65,7 @@ package model {
     + aggiungiPrenotazioni(nuove : List<Prenotazione>)
     + rimuoviPrenotazioni(p : List<Prenotazione>)
   }
-  interface Persistenza {
+  interface Persistenza <<interface>> {
     + carica() : Archivio
     + salva(archivio : Archivio)
   }
@@ -79,16 +79,14 @@ package persistenza {
   }
 }
 
-interface "Comparable<T>" as Comparable
-interface Serializable
+interface Comparable <<interface>>
+interface Serializable <<interface>>
 
 Archivio o--> "*" Aula
 Archivio o--> "*" Docente
 Archivio o--> "*" Prenotazione
 Archivio --> "0..1" Persistenza : persistenza\n{transient}
 Prenotazione --> "1" TipoAttivita : tipo
-Prenotazione ..> Aula : codiceAula
-Prenotazione ..> Docente : emailDocente
 ArchivioFile ..|> Persistenza
 Aula ..|> Comparable
 Docente ..|> Comparable

@@ -7,7 +7,7 @@
 
 \subsubsection{[UC3.1] CercaAuleDisponibili}
 \noindent Attore: Operatore\\
-Requisiti correlati: FI3.1, FI3.7, ED3.4, ED3.5, ED3.8, ED3.9, IU3.2, IU4.6\\
+Requisiti correlati: FI3.1, FI3.7, ED3.4, ED3.8, ED3.9, IU3.2, IU4.6\\
 Pre-condizioni: Nessuna oltre alla precondizione comune.\\
 Post-condizioni: Il sistema mostra le aule senza prenotazioni sovrapposte alla fascia indicata. L'archivio è invariato.\\
 
@@ -15,20 +15,20 @@ Post-condizioni: Il sistema mostra le aule senza prenotazioni sovrapposte alla f
 \begin{enumerate}
 \item L'Operatore apre la ricerca delle aule disponibili.
 \item L'Operatore inserisce data, ora di inizio e ora di fine e avvia la ricerca.
-\item Il sistema verifica che la fascia oraria sia valida (ED3.4, ED3.5, ED3.9).
+\item Il sistema verifica che la fascia oraria sia valida (ED3.4, ED3.9).
 \item Il sistema individua le aule che non hanno prenotazioni sovrapposte (ED3.8) alla fascia indicata.
 \item Il sistema mostra le aule disponibili ordinate per codice, con codice, nome, edificio, piano e capienza.
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
-\item \textbf{3a.} La fascia oraria non è valida (es. ora di fine non successiva all'ora di inizio, inizio nel passato, fascia fuori dall'orario di apertura):
+\item \textbf{3a.} La fascia oraria non è valida (es. ora di fine non successiva all'ora di inizio, fascia fuori dall'orario di apertura):
 \begin{itemize}
-\item 3a.1 Il sistema indica il campo errato e il vincolo da rispettare;
+\item 3a.1 Il sistema indica il vincolo da rispettare;
 \item 3a.2 si riprende dal passo 2.
 \end{itemize}
 \item \textbf{5a.} Nessuna aula è disponibile:
 \begin{itemize}
-\item 5a.1 Il sistema mostra il messaggio ``Nessuna aula disponibile nella fascia indicata''.
+\item 5a.1 Il sistema mostra la tabella vuota con il messaggio ``Nessuna aula da mostrare''.
 \end{itemize}
 \item \textbf{5b.} L'Operatore seleziona un'aula tra i risultati e sceglie Prenota (FI3.7):
 \begin{itemize}
@@ -54,16 +54,12 @@ Post-condizioni: La prenotazione è registrata nell'archivio, l'archivio è salv
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
-\item \textbf{1a.} Nell'archivio non ci sono aule o non ci sono docenti:
-\begin{itemize}
-\item 1a.1 Il sistema segnala che occorre prima registrare almeno un'aula e un docente e il caso d'uso termina.
-\end{itemize}
 \item \textbf{3a.} L'Operatore annulla: si applica FC1.
 \item \textbf{3b.} L'Operatore attiva l'opzione di ricorrenza settimanale:
 \begin{itemize}
 \item 3b.1 il caso d'uso prosegue come UC3.3 InserisciPrenotazioneRicorrente dal passo 3.
 \end{itemize}
-\item \textbf{4a.} Uno o più dati non sono validi:
+\item \textbf{4a.} Uno o più dati mancano o non sono validi:
 \begin{itemize}
 \item 4a.1 Il sistema indica ogni campo errato e il vincolo da rispettare;
 \item 4a.2 si riprende dal passo 3.
@@ -96,16 +92,12 @@ Post-condizioni: Tutte le occorrenze della serie sono registrate nell'archivio c
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
-\item \textbf{1a.} Nell'archivio non ci sono aule o non ci sono docenti:
-\begin{itemize}
-\item 1a.1 Il sistema segnala che occorre prima registrare almeno un'aula e un docente e il caso d'uso termina.
-\end{itemize}
 \item \textbf{3a.} L'Operatore annulla: si applica FC1.
 \item \textbf{3b.} L'Operatore disattiva l'opzione di ricorrenza:
 \begin{itemize}
 \item 3b.1 il caso d'uso prosegue come UC3.2 InserisciPrenotazioneSingola dal passo 3.
 \end{itemize}
-\item \textbf{4a.} Uno o più dati non sono validi (compresa una data di termine a meno di 7 giorni dalla prima occorrenza):
+\item \textbf{4a.} Uno o più dati mancano o non sono validi (compresa una data di termine a meno di 7 giorni dalla prima occorrenza):
 \begin{itemize}
 \item 4a.1 Il sistema indica ogni campo errato e il vincolo da rispettare;
 \item 4a.2 si riprende dal passo 3.
@@ -150,7 +142,7 @@ Post-condizioni: Se l'Operatore sceglie di salvare le date libere: le sole occor
 \item Il sistema mostra la finestra dei conflitti (IU3.3): numero di occorrenze in conflitto sul totale e, per ogni occorrenza in conflitto, data, motivo e prenotazione esistente.
 \item Il sistema propone le scelte ``Salva solo le date libere'', ``Modifica dati'' e ``Annulla''.
 \item L'Operatore sceglie ``Salva solo le date libere''.
-\item Il sistema registra le occorrenze senza conflitti con un nuovo identificativo di serie, salva l'archivio, chiude il modulo e mostra un messaggio con il numero di occorrenze create e le date saltate.
+\item Il sistema registra le occorrenze senza conflitti con un nuovo identificativo di serie, salva l'archivio, chiude il modulo e mostra un messaggio con il numero di occorrenze create.
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
