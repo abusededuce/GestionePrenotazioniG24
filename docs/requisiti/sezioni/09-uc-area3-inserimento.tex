@@ -7,7 +7,7 @@
 
 \subsubsection{[UC3.1] CercaAuleDisponibili}
 \noindent Attore: Operatore\\
-Requisiti correlati: FI3.1, FI3.7, ED3.4, ED3.5, ED3.8, IU3.2, IU4.6\\
+Requisiti correlati: FI3.1, FI3.7, ED3.4, ED3.5, ED3.8, ED3.9, IU3.2, IU4.6\\
 Pre-condizioni: Nessuna oltre alla precondizione comune.\\
 Post-condizioni: Il sistema mostra le aule senza prenotazioni sovrapposte alla fascia indicata. L'archivio è invariato.\\
 
@@ -15,13 +15,13 @@ Post-condizioni: Il sistema mostra le aule senza prenotazioni sovrapposte alla f
 \begin{enumerate}
 \item L'Operatore apre la ricerca delle aule disponibili.
 \item L'Operatore inserisce data, ora di inizio e ora di fine e avvia la ricerca.
-\item Il sistema verifica che la fascia oraria sia valida (ED3.4, ED3.5).
+\item Il sistema verifica che la fascia oraria sia valida (ED3.4, ED3.5, ED3.9).
 \item Il sistema individua le aule che non hanno prenotazioni sovrapposte (ED3.8) alla fascia indicata.
 \item Il sistema mostra le aule disponibili ordinate per codice, con codice, nome, edificio, piano e capienza.
 \end{enumerate}
 \noindent Flussi alternativi:
 \begin{itemize}
-\item \textbf{3a.} La fascia oraria non è valida (es. ora di fine non successiva all'ora di inizio, inizio nel passato):
+\item \textbf{3a.} La fascia oraria non è valida (es. ora di fine non successiva all'ora di inizio, inizio nel passato, fascia fuori dall'orario di apertura):
 \begin{itemize}
 \item 3a.1 Il sistema indica il campo errato e il vincolo da rispettare;
 \item 3a.2 si riprende dal passo 2.
@@ -38,7 +38,7 @@ Post-condizioni: Il sistema mostra le aule senza prenotazioni sovrapposte alla f
 
 \subsubsection{[UC3.2] InserisciPrenotazioneSingola}
 \noindent Attore: Operatore\\
-Requisiti correlati: FI3.2, FI3.4, FI3.5, ED3.1–ED3.5, ED3.8, IU3.1, IU4.6, IU4.7, NF7\\
+Requisiti correlati: FI3.2, FI3.4, FI3.5, ED3.1–ED3.5, ED3.8, ED3.9, IU3.1, IU4.6, IU4.7, NF7\\
 Include: UC3.4 VerificaSovrapposizioni\\
 Pre-condizioni: Nell'archivio sono registrati almeno un'aula e almeno un docente.\\
 Post-condizioni: La prenotazione è registrata nell'archivio, l'archivio è salvato su file e la prenotazione compare nella lista delle prenotazioni.\\
@@ -48,7 +48,7 @@ Post-condizioni: La prenotazione è registrata nell'archivio, l'archivio è salv
 \item L'Operatore sceglie il comando Nuova prenotazione.
 \item Il sistema mostra il modulo di prenotazione (IU3.1) con l'opzione di ricorrenza disattivata.
 \item L'Operatore sceglie aula, docente e tipo di attività, inserisce denominazione, data, ora di inizio e ora di fine e conferma.
-\item Il sistema verifica che i dati rispettino i vincoli ED3.1–ED3.5.
+\item Il sistema verifica che i dati rispettino i vincoli ED3.1–ED3.5 ed ED3.9.
 \item Il sistema esegue UC3.4 VerificaSovrapposizioni sulla prenotazione.
 \item Non ci sono conflitti: il sistema registra la prenotazione, salva l'archivio, chiude il modulo e mostra un messaggio di esito.
 \end{enumerate}
@@ -78,7 +78,7 @@ Post-condizioni: La prenotazione è registrata nell'archivio, l'archivio è salv
 
 \subsubsection{[UC3.3] InserisciPrenotazioneRicorrente}
 \noindent Attore: Operatore\\
-Requisiti correlati: FI3.3, FI3.4, FI3.5, ED3.1–ED3.8, IU3.1, IU4.6, IU4.7, NF7\\
+Requisiti correlati: FI3.3, FI3.4, FI3.5, ED3.1–ED3.9, IU3.1, IU4.6, IU4.7, NF7\\
 Include: UC3.4 VerificaSovrapposizioni\\
 Punto di estensione: Passo 7: almeno un'occorrenza è in conflitto $\rightarrow$ UC3.5 GestisciConflittiSerie.\\
 Pre-condizioni: Nell'archivio sono registrati almeno un'aula e almeno un docente.\\
@@ -89,7 +89,7 @@ Post-condizioni: Tutte le occorrenze della serie sono registrate nell'archivio c
 \item L'Operatore sceglie il comando Nuova prenotazione.
 \item Il sistema mostra il modulo di prenotazione (IU3.1).
 \item L'Operatore sceglie aula, docente e tipo di attività, inserisce denominazione, data della prima occorrenza, ora di inizio e ora di fine, attiva la ricorrenza settimanale, inserisce la data di termine e conferma.
-\item Il sistema verifica che i dati rispettino i vincoli ED3.1–ED3.6.
+\item Il sistema verifica che i dati rispettino i vincoli ED3.1–ED3.6 ed ED3.9.
 \item Il sistema calcola le date delle occorrenze: dalla data della prima occorrenza, ogni 7 giorni, fino alla data di termine inclusa (ED3.6).
 \item Il sistema esegue UC3.4 VerificaSovrapposizioni su tutte le occorrenze.
 \item Nessuna occorrenza è in conflitto: il sistema registra tutte le occorrenze con un nuovo identificativo di serie (ED3.7), salva l'archivio, chiude il modulo e mostra un messaggio con il numero di occorrenze create.
