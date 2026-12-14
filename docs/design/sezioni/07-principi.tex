@@ -1,5 +1,5 @@
 \subsection{Coesione e accoppiamento delle classi}
-Ogni classe ha un compito solo (\textbf{coesione funzionale}) e comunica con le altre passando dati semplici o oggetti del dominio attraverso i metodi pubblici (\textbf{accoppiamento per dati}). Nessuna classe accede ai campi di un'altra: le collezioni dell'archivio sono private e i metodi di lettura restituiscono copie.
+Ogni classe ha un compito solo (\textbf{coesione funzionale}) e comunica con le altre passando dati semplici o oggetti del dominio attraverso i metodi pubblici (\textbf{accoppiamento per dati}). In alcuni punti l'accoppiamento è \textbf{per timbro}: \texttt{trovaConflitti} e i metodi di cancellazione ricevono una \texttt{Prenotazione} intera anche se non ne usano tutti i campi. L'abbiamo preferito a una lista di cinque parametri perché i metodi restano più leggibili e l'oggetto è immutabile, quindi chi lo riceve non può modificarlo. Nessuna classe accede ai campi di un'altra: le collezioni dell'archivio sono private e i metodi di lettura restituiscono copie.
 
 {\small\setlength{\tabcolsep}{3pt}
 \begin{longtable}{|P{3.4cm}|P{5.8cm}|P{2.0cm}|P{4.8cm}|}
@@ -8,10 +8,10 @@ Ogni classe ha un compito solo (\textbf{coesione funzionale}) e comunica con le 
 \endhead
 \texttt{Aula}, \texttt{Docente} & dati e vincoli di un elemento & funzionale & nessuno (solo l'eccezione) \\ \hline
 \texttt{Prenotazione} & dati di una prenotazione, regola di sovrapposizione & funzionale & per dati con \texttt{TipoAttivita}; aula e docente solo per chiave \\ \hline
-\texttt{Archivio} & dati registrati, integrità e salvataggio dopo ogni modifica & funzionale & per dati con il dominio; verso l'interfaccia \texttt{Persistenza} \\ \hline
+\texttt{Archivio} & dati registrati, integrità e salvataggio dopo ogni modifica & funzionale & per dati con il dominio (per timbro in \texttt{trovaConflitti}); verso l'interfaccia \texttt{Persistenza} \\ \hline
 \texttt{ArchivioFile} & scrittura e lettura del file & funzionale & per dati con \texttt{Archivio} \\ \hline
 \texttt{ServizioAule}, \texttt{Servizio\-Docenti} & operazioni di un'area & funzionale & per dati con \texttt{Archivio} \\ \hline
-\texttt{Servizio\-Prenotazioni} & regole delle prenotazioni al momento dell'operazione & funzionale & per dati con \texttt{Archivio} \\ \hline
+\texttt{Servizio\-Prenotazioni} & regole delle prenotazioni al momento dell'operazione & funzionale & per dati e per timbro con \texttt{Archivio} \\ \hline
 \texttt{Vista*}, \texttt{ModuloPrenotazione} & costruire i controlli di una sezione & funzionale & nessuno verso la logica \\ \hline
 \texttt{Controller*} & collegare i comandi di una sezione ai servizi & funzionale & per dati con servizi e viste \\ \hline
 \texttt{Dialoghi} & finestre di dialogo comuni & funzionale & nessuno \\ \hline
@@ -48,4 +48,5 @@ L'implementazione ha seguito il design senza cambiare responsabilità delle clas
 \item \textbf{Logo dell'Ateneo.} Per mettere il logo in alto a destra, sopra la fascia delle schede, \texttt{FinestraPrincipale} è diventata uno \texttt{StackPane} che contiene il \texttt{TabPane} e l'immagine (\texttt{src/main/resources/.../ui/logo-unisa.png}); il logo non riceve i clic. Il resto dell'applicazione non cambia, perché \texttt{Main} usa solo il costruttore.
 \item \textbf{Metodi privati nei controller e nelle viste} (lettura dei campi del modulo, descrizione dei conflitti, creazione delle colonne), per tenere brevi i metodi che rispondono ai pulsanti (KISS).
 \item \textbf{Chiusura dei file in \texttt{ArchivioFile}.} Eseguendo i test su Windows, il test sul file danneggiato non riusciva a cancellare la cartella temporanea: se il costruttore di \texttt{ObjectInputStream} falliva, il \texttt{FileInputStream} creato al suo interno restava aperto. Ora in \texttt{carica} e \texttt{salva} i due stream sono risorse separate del try-with-resources, così il file viene chiuso anche quando la lettura fallisce.
+\item \textbf{Rilettura finale dei documenti.} Confrontando i casi d'uso con l'applicazione finita abbiamo corretto i punti in cui non coincidevano: la conferma quando si cancella una serie (UC4.3), la ricerca delle aule in una data passata (UC3.1), i messaggi delle tabelle vuote e quelli di esito. Nei diagrammi abbiamo aggiunto gli stereotipi e le dipendenze che mancavano. Il codice non è cambiato.
 \end{itemize}

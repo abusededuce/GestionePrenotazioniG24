@@ -23,11 +23,11 @@ package servizi {
 }
 package model {
   class Archivio
-  interface Persistenza
+  interface Persistenza <<interface>>
   class Aula
   class Docente
   class Prenotazione
-  enum TipoAttivita
+  enum TipoAttivita <<enumeration>>
 }
 package persistenza {
   class ArchivioFile
